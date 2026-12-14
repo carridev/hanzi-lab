@@ -6,6 +6,7 @@
   import Pinyin from '../components/Pinyin.svelte';
   import { dictionary } from '../lib/dictionary.svelte';
   import { recent } from '../lib/history.svelte';
+  import { loadMore } from '../lib/load-more';
   import { router } from '../lib/router.svelte';
 
   const PAGE = 40;
@@ -46,17 +47,6 @@
     remember();
     input?.blur(); // oculta el teclado del iPad
     location.hash = dictionary.href(word);
-  }
-
-  function loadMore(node: HTMLElement) {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) shown += PAGE;
-      },
-      { root: list, rootMargin: '600px' },
-    );
-    observer.observe(node);
-    return { destroy: () => observer.disconnect() };
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -152,7 +142,7 @@
       {/each}
     </ul>
     {#if shown < results.length}
-      {#key shown}<div use:loadMore></div>{/key}
+      {#key shown}<div use:loadMore={() => (shown += PAGE)}></div>{/key}
     {/if}
   {/if}
 </div>

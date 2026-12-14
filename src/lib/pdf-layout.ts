@@ -28,3 +28,7 @@ export function wrap(text: string, width: number, measure: (s: string) => number
 }
 
 export const mm = (n: number) => (n * 72) / 25.4;
+
+/** Páginas de una hoja de caligrafía, a ojo: la cabecera y los trazos de cada carácter ocupan unos 24 mm. */
+export const estimatePages = (chars: number, cellMm: number, rows: number) =>
+  Math.ceil(chars / Math.max(1, Math.floor(265 / (24 + cellMm * rows))));

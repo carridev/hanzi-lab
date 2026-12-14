@@ -1,6 +1,8 @@
 import { additions, type Backup } from './backup';
 import { loadUserData, putUserData, removeCard, removeItem, removeList, upgrade } from './db';
 import { FAVORITES, itemKey, wordKey, type List, type ListItem, type WordRef } from './lists';
+import { dictionary } from './dictionary.svelte';
+import { parsePreset, presetName } from './presets';
 import { cardKey, type CardRef, type CardType, type DayLog, type Progress } from './srs';
 import { toast } from './toast.svelte';
 
@@ -71,9 +73,16 @@ const snapshot = (): Backup => ({
   days: [...progress.days.values()],
 });
 
+const saved = (id: string) => state.lists.find((l) => l.id === id);
+
 export const lists = {
+  /** Las del usuario: las suyas y las predefinidas que haya añadido. */
   get all() {
     return state.lists;
+  },
+  /** Solo aquellas en las que se pueden guardar palabras. */
+  get own() {
+    return state.lists.filter((l) => !parsePreset(l.id));
   },
   get status() {
     return state.status;
@@ -81,8 +90,13 @@ export const lists = {
   get total() {
     return state.items.length;
   },
-  get: (id: string) => state.lists.find((l) => l.id === id),
-  itemsOf: (id: string) => state.items.filter((i) => i.listId === id),
+  isSaved: (id: string) => !!saved(id),
+  get(id: string): List | undefined {
+    const preset = parsePreset(id);
+    return saved(id) ?? (preset && { id, name: presetName(preset), createdAt: 0 });
+  },
+  itemsOf: (id: string): ListItem[] =>
+    parsePreset(id) ? (dictionary.presets.get(id) ?? []) : state.items.filter((i) => i.listId === id),
   has: (listId: string, word: WordRef) => membership.get(wordKey(word))?.has(listId) ?? false,
   /** En cuántas listas está. */
   countFor: (word: WordRef) => membership.get(wordKey(word))?.size ?? 0,
@@ -92,6 +106,11 @@ export const lists = {
     const list = { id: newId(), name: name.trim(), createdAt: Date.now() };
     await commit(putUserData({ lists: [list] }));
     return list.id;
+  },
+  /** Añade una lista predefinida a las del usuario, para estudiarla a diario. */
+  async follow(id: string) {
+    const list = lists.get(id);
+    if (list && !saved(id)) await commit(putUserData({ lists: [{ ...list, createdAt: Date.now() }] }));
   },
   async rename(id: string, name: string) {
     const list = lists.get(id);

@@ -15,7 +15,7 @@
 
 <Modal title="Guardar {word.simp} en…" {onclose}>
   <ul>
-    {#each lists.all as list (list.id)}
+    {#each lists.own as list (list.id)}
       <li>
         <label>
           <input type="checkbox" checked={lists.has(list.id, word)} onchange={() => saving(lists.toggle(list.id, word))} />

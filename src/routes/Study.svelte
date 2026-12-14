@@ -38,10 +38,10 @@
 
   {#if queueSize(all)}
     <a class="button start" href={studyHref('todo')}>Estudiar todo</a>
-  {:else if !lists.total}
+  {:else if !lists.all.some((l) => lists.itemsOf(l.id).length)}
     <p class="notice">
       Para estudiar, guarda palabras en una lista: con la estrella del buscador van a Favoritos y aparecen aquí como
-      tarjetas.
+      tarjetas. También puedes empezar por una <a href="#/listas">lista del HSK</a>.
     </p>
   {:else}
     <p class="notice">

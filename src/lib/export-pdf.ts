@@ -3,11 +3,15 @@ import { loadChar, loadStrokes } from './chars';
 import { FONT_URL } from './data-files';
 import { dictionary } from './dictionary.svelte';
 import type { WordRef } from './lists';
+import { packIndex } from './packs';
 import type { SheetChar, SheetOptions, VocabRow } from './pdf';
 import { numToMarked } from './pinyin';
+import { retry } from './retry';
 import { hskLabel } from './types';
 
-type Progress = (done: number, total: number) => void;
+const BATCH = 8;
+/** Avance de 0 a 1. */
+type Progress = (fraction: number) => void;
 
 let font: Promise<Uint8Array> | undefined;
 const loadFont = () =>
@@ -37,11 +41,18 @@ export function sheetChars(words: WordRef[]): SheetChar[] {
 
 export async function exportCalligraphy(title: string, words: WordRef[], options: SheetOptions, onProgress: Progress) {
   const chars = sheetChars(words);
-  const [{ calligraphyPdf }, bytes] = await Promise.all([import('./pdf'), loadFont()]);
-  for (const char of chars) {
-    if ((await loadChar(char.char)).strokes) char.strokes = (await loadStrokes(char.char)).strokes;
+  const [{ calligraphyPdf }, bytes] = await Promise.all([import('./pdf'), retry(loadFont)]);
+  // Por paquetes, para no abrir el mismo una y otra vez al trabajar sin conexión.
+  const queue = [...chars].sort((a, b) => packIndex(a.char) - packIndex(b.char));
+  for (let i = 0; i < queue.length; i += BATCH) {
+    await Promise.all(
+      queue.slice(i, i + BATCH).map(async (c) => {
+        if ((await retry(() => loadChar(c.char))).strokes) c.strokes = (await retry(() => loadStrokes(c.char))).strokes;
+      }),
+    );
+    onProgress(Math.min(1, (i + BATCH) / queue.length) / 2);
   }
-  return calligraphyPdf(title, chars, options, bytes, (done) => onProgress(done, chars.length));
+  return calligraphyPdf(title, chars, options, bytes, (done) => onProgress(0.5 + done / chars.length / 2));
 }
 
 export async function exportVocabulary(title: string, words: WordRef[], spanish: boolean, onProgress: Progress) {
@@ -56,6 +67,6 @@ export async function exportVocabulary(title: string, words: WordRef[], spanish:
       ...(spanish && word?.defsEs && { spanish: word.defsEs.join('; ') }),
     };
   });
-  const [{ vocabularyPdf }, bytes] = await Promise.all([import('./pdf'), loadFont()]);
-  return vocabularyPdf(title, rows, bytes, (done) => onProgress(done, rows.length));
+  const [{ vocabularyPdf }, bytes] = await Promise.all([import('./pdf'), retry(loadFont)]);
+  return vocabularyPdf(title, rows, bytes, (done) => onProgress(done / rows.length));
 }
