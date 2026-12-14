@@ -15,7 +15,7 @@ const deckOf = (listIds: string[]): CardRef[] =>
     return lists
       .itemsOf(id)
       .filter(({ simp, pinyinNum }) => dictionary.find(simp, pinyinNum))
-      .sort((a, b) => a.addedAt - b.addedAt)
+      .sort((a, b) => Math.abs(a.addedAt) - Math.abs(b.addedAt)) // en las predefinidas es negativa: antes las frecuentes
       .flatMap(({ simp, pinyinNum }) => types.map((type) => ({ simp, pinyinNum, type })));
   });
 

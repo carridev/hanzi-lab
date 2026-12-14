@@ -1,6 +1,7 @@
 <script lang="ts">
   import { exportCalligraphy, exportVocabulary, sheetChars } from '../lib/export-pdf';
   import { toCsv, type Entry } from '../lib/lists';
+  import { estimatePages } from '../lib/pdf-layout';
   import { numToMarked } from '../lib/pinyin';
   import { hanziOf } from '../lib/practice';
   import { dateStamp, safeName, saveFile } from '../lib/save-file';
@@ -15,12 +16,15 @@
   type Kind = 'sheet' | 'vocab' | 'csv';
   const words = $derived(entries.map((e) => e.item));
   const hasHanzi = $derived(words.some((w) => hanziOf(w.simp).length));
+  const charCount = $derived(sheetChars(words).length);
+  const pages = $derived(estimatePages(charCount, settings.sheetCell, settings.sheetRows));
   let kind = $state<Kind>('sheet');
   $effect.pre(() => {
     if (!hasHanzi && kind === 'sheet') kind = 'vocab';
   });
 
-  let work = $state.raw<{ done: number; total: number } | null>(null);
+  let work = $state<number | null>(null); // avance de 0 a 1
+  const working = $derived(work !== null);
   let failed = $state(false);
   /** PDF terminado. Se guarda con otro toque: Safari solo deja compartir justo después de uno. */
   let ready = $state.raw<Uint8Array | null>(null);
@@ -36,9 +40,9 @@
   async function create() {
     const chosen = kind;
     failed = false;
-    work = { done: 0, total: 0 };
-    const onProgress = (done: number, total: number) => {
-      work = { done, total };
+    work = 0;
+    const onProgress = (fraction: number) => {
+      work = fraction;
     };
     try {
       const bytes =
@@ -59,7 +63,7 @@
 </script>
 
 <Modal title={onlySheet ? 'Hoja de caligrafía' : 'Exportar'} onclose={() => { closed = true; onclose(); }}>
-  <fieldset disabled={!!work}>
+  <fieldset disabled={working}>
     {#if !onlySheet}
       <div role="radiogroup" aria-label="Qué exportar">
         <label class="kind">
@@ -102,16 +106,16 @@
   </fieldset>
 
   <div class="status" role="status">
-    {#if work}{work.total ? `Creando el PDF: ${work.done} de ${work.total}` : 'Preparando la fuente y los trazos…'}
+    {#if work !== null}Creando el PDF: {Math.round(work * 100)} %
     {:else if ready}PDF listo, {Math.max(1, Math.round(ready.length / 1000)).toLocaleString('es')} kB.
-    {:else if kind === 'sheet'}{@const n = sheetChars(words).length}{n} {n === 1 ? 'carácter' : 'caracteres'}, sin repetir.
+    {:else if kind === 'sheet'}{charCount} {charCount === 1 ? 'carácter' : 'caracteres'} sin repetir, {pages === 1 ? 'una página' : `unas ${pages} páginas`}.
     {:else}{words.length} {words.length === 1 ? 'palabra' : 'palabras'}.{/if}
   </div>
   {#if failed}<p role="alert">No se ha podido crear el PDF. Sin conexión hace falta haber descargado todo en Ajustes.</p>{/if}
   <div class="actions">
     {#if kind === 'csv'}<button class="button main" onclick={saveCsv}>Guardar o compartir</button>
     {:else if ready}<button class="button main" onclick={savePdf}>Guardar o compartir</button>
-    {:else}<button class="button main" disabled={!!work} onclick={create}>Crear PDF</button>{/if}
+    {:else}<button class="button main" disabled={working} onclick={create}>Crear PDF</button>{/if}
   </div>
 </Modal>
 

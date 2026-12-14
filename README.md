@@ -70,6 +70,10 @@ Se crean en el navegador, desde una lista (Exportar) o desde la ficha de una pal
 - El resto del texto usa Noto Sans SC (SIL OFL 1.1). `npm run font` la reduce a los caracteres del diccionario, y cada PDF incrusta solo los que usa.
 - `scripts/pad-glyphs.ts` alinea los glifos: sin eso, `fontkit` estropea la fuente al reducirla y salen cuadrados vacíos.
 
+## Listas del HSK
+
+`src/lib/presets.ts` calcula con el diccionario una lista por nivel y otra por cada categoría del nivel (`hsk:1`, `hsk:1:verbo`). No se pueden editar. Al añadir una a las propias solo se guarda su id, así que se actualiza con el diccionario. Una palabra con varias categorías sale en todas; las que no tienen, solo en la del nivel.
+
 ## Orden de resultados
 
 Coincidencia exacta > HSK > frecuencia > longitud, con dos matices:
