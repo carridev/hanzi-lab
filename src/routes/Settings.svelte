@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Backup from '../components/Backup.svelte';
   import Pinyin from '../components/Pinyin.svelte';
   import VoiceHelp from '../components/VoiceHelp.svelte';
   import { offline } from '../lib/offline.svelte';
@@ -61,6 +62,11 @@
       </label>
       <button class="button" onclick={() => speech.speak('你好，很高兴认识你')}>Probar la voz</button>
     {/if}
+  </section>
+
+  <section>
+    <h2>Copia de seguridad</h2>
+    <Backup />
   </section>
 
   <section>

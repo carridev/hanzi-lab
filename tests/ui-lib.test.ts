@@ -8,6 +8,8 @@ describe('rutas', () => {
   it('lee los enlaces de la especificación', () => {
     expect(parseRoute('#/w/你好')).toEqual({ name: 'word', simp: '你好' });
     expect(parseRoute('#/c/好')).toEqual({ name: 'char', char: '好' });
+    expect(parseRoute('#/listas')).toEqual({ name: 'lists' });
+    expect(parseRoute('#/listas/favoritos')).toEqual({ name: 'lists', id: 'favoritos' });
     expect(parseRoute('')).toEqual({ name: 'search' });
   });
 

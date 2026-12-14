@@ -1,10 +1,13 @@
 <script lang="ts">
   import AudioButtons from '../components/AudioButtons.svelte';
   import CharPanel from '../components/CharPanel.svelte';
+  import FavoriteButton from '../components/FavoriteButton.svelte';
   import HskTag from '../components/HskTag.svelte';
+  import ListPicker from '../components/ListPicker.svelte';
   import Meanings from '../components/Meanings.svelte';
   import Pinyin from '../components/Pinyin.svelte';
   import { dictionary } from '../lib/dictionary.svelte';
+  import { lists } from '../lib/lists.svelte';
   import { charHref, wordHref } from '../lib/route';
   import type { Word } from '../lib/types';
 
@@ -13,6 +16,7 @@
   const readings = $derived(dictionary.readings(simp));
   const word = $derived(readings.find((r) => r.pinyinNum === pinyinNum) ?? readings[0]);
   const others = $derived(readings.filter((r) => r !== word));
+  let picking = $state(false);
   const chars = $derived([...simp]);
   const isHanzi = (c: string) => /\p{Script=Han}/u.test(c);
 
@@ -69,6 +73,13 @@
         {#if word.classifiers}<span>Clasificador: <span lang="zh-Hans">{word.classifiers.join(' ')}</span></span>{/if}
       </p>
       <AudioButtons text={simp} />
+      <div class="save">
+        <FavoriteButton {word} label />
+        <button class="button" disabled={lists.status !== 'ready'} onclick={() => (picking = true)}>
+          Listas{lists.countFor(word) ? ` (${lists.countFor(word)})` : ''}
+        </button>
+      </div>
+      {#if picking}<ListPicker {word} onclose={() => (picking = false)} />{/if}
       {#if others.length}
         <p class="hint">Se lee de varias formas y la voz del dispositivo elige una: puede no ser esta.</p>
       {/if}
@@ -160,6 +171,10 @@
   }
   .facts:empty {
     display: none;
+  }
+  .save {
+    display: flex;
+    gap: 8px;
   }
   .hint {
     color: var(--muted);

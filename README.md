@@ -2,7 +2,7 @@
 
 Herramienta personal y gratuita para aprender vocabulario chino. La especificación completa está en [SPEC.md](SPEC.md).
 
-**Estado:** fases 1 (datos), 2 (buscador y ficha), 3 (trazos, desglose y palabras por nivel) y 4 (sin conexión y despliegue) terminadas. Faltan listas, práctica, flashcards y PDF.
+**Estado:** fases 1 (datos), 2 (buscador y ficha), 3 (trazos, desglose y palabras por nivel), 4 (sin conexión y despliegue) y 5 (listas y copia de seguridad) terminadas. Faltan práctica, flashcards y PDF.
 
 ## Uso
 
@@ -39,6 +39,13 @@ Cada `git push` a `main` ejecuta `.github/workflows/deploy.yml`: pruebas, compil
 ## Enlaces
 
 La app usa rutas con `#`, así que cualquier ficha se puede enlazar: `#/w/你好` (palabra), `#/w/行/hang2` (una lectura concreta) y `#/c/好` (carácter).
+
+## Listas y copia de seguridad
+
+Las listas se guardan en IndexedDB, solo en el dispositivo. Cada palabra se identifica por su forma y su lectura (`行` + `hang2`), así que sobrevive a las actualizaciones del diccionario.
+
+- **Copia (JSON):** en Ajustes. Importar añade lo que falta; nunca borra ni cambia lo que ya hay.
+- **CSV:** desde cada lista, con las cabeceras que Anki reconoce (Archivo › Importar).
 
 ## Orden de resultados
 
