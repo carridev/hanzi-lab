@@ -1,0 +1,33 @@
+{
+  "name": "hanzi-lab",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run check && npm run packs && vite build",
+    "preview": "vite preview",
+    "data": "tsx scripts/build-data.ts && npm run packs",
+    "data:refresh": "tsx scripts/build-data.ts --refresh && npm run packs",
+    "test": "vitest run",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "packs": "tsx scripts/build-packs.ts"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^4.0.4",
+    "@types/node": "^18.19.130",
+    "hanzi-writer-data": "^2.0.1",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9"
+  },
+  "dependencies": {
+    "hanzi-writer": "^3.7.3"
+  }
+}

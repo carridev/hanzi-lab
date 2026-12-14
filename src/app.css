@@ -1,0 +1,133 @@
+:root {
+  color-scheme: light;
+  --bg: #f4f6f5;
+  --surface: #ffffff;
+  --ink: #1d2624;
+  --muted: #5c6966;
+  --line: #d9dfdd;
+  --grid: #c9d2cf;
+  --hover: #e9eeec;
+  --tone-1: var(--tone-base-1);
+  --tone-2: var(--tone-base-2);
+  --tone-3: var(--tone-base-3);
+  --tone-4: var(--tone-base-4);
+  --tone-5: var(--tone-base-5);
+  --hanzi: 'PingFang SC', 'Noto Sans SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --radius: 12px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* El mismo bloque para el tema elegido a mano y para el del sistema. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #141817;
+  --surface: #1e2422;
+  --ink: #e8eeec;
+  --muted: #9aa8a4;
+  --line: #313a37;
+  --grid: #3d4845;
+  --hover: #28302d;
+  --tone-1: color-mix(in oklab, var(--tone-base-1) 62%, white);
+  --tone-2: color-mix(in oklab, var(--tone-base-2) 62%, white);
+  --tone-3: color-mix(in oklab, var(--tone-base-3) 62%, white);
+  --tone-4: color-mix(in oklab, var(--tone-base-4) 62%, white);
+  --tone-5: color-mix(in oklab, var(--tone-base-5) 62%, white);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #141817;
+    --surface: #1e2422;
+    --ink: #e8eeec;
+    --muted: #9aa8a4;
+    --line: #313a37;
+    --grid: #3d4845;
+    --hover: #28302d;
+    --tone-1: color-mix(in oklab, var(--tone-base-1) 62%, white);
+    --tone-2: color-mix(in oklab, var(--tone-base-2) 62%, white);
+    --tone-3: color-mix(in oklab, var(--tone-base-3) 62%, white);
+    --tone-4: color-mix(in oklab, var(--tone-base-4) 62%, white);
+    --tone-5: color-mix(in oklab, var(--tone-base-5) 62%, white);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.5 system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+p,
+ol,
+ul {
+  margin: 0;
+  padding: 0;
+}
+h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+[lang='zh-Hans'],
+[lang='zh-Hant'] {
+  font-family: var(--hanzi);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-decoration: none;
+}
+.button:hover {
+  background: var(--hover);
+}
+.page {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 20px 20px 48px;
+}
+.notice {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.94rem;
+}

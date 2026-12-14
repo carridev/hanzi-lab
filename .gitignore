@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+# Fuentes en bruto: se descargan con `npm run data`
+data/raw/
+# Paquetes para la descarga sin conexión: se generan con `npm run build`
+public/data/packs/
