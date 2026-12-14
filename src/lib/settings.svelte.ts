@@ -14,6 +14,9 @@ export type Settings = {
   practiceGrid: boolean;
   /** Fallos en un trazo antes de mostrarlo; 0 = nunca. */
   practiceHintAfter: number;
+  /** Flashcards. */
+  newPerDay: number;
+  studyWrite: boolean;
 };
 
 const defaults: Settings = {
@@ -25,6 +28,8 @@ const defaults: Settings = {
   practiceOutline: true,
   practiceGrid: true,
   practiceHintAfter: 3,
+  newPerDay: 10,
+  studyWrite: true,
 };
 
 const KEY = 'hanzilab:settings';

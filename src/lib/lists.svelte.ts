@@ -1,11 +1,19 @@
-import { loadUserData, putUserData, removeItem, removeList } from './db';
-import { FAVORITES, additions, itemKey, wordKey, type List, type ListItem, type UserData, type WordRef } from './lists';
+import { additions, type Backup } from './backup';
+import { loadUserData, putUserData, removeCard, removeItem, removeList, upgrade } from './db';
+import { FAVORITES, itemKey, wordKey, type List, type ListItem, type WordRef } from './lists';
+import { cardKey, type CardRef, type CardType, type DayLog, type Progress } from './srs';
+import { toast } from './toast.svelte';
 
 const state = $state<{ lists: List[]; items: ListItem[]; status: 'loading' | 'ready' | 'error' }>({
   lists: [],
   items: [],
   status: 'loading',
 });
+
+// El progreso no necesita ser reactivo por dentro: se sustituye entero en cada cambio.
+let progress = $state.raw({ cards: new Map<string, Progress>(), days: new Map<string, DayLog>() });
+
+upgrade.onblocked = () => toast.show('Cierra las otras ventanas de Hanzi Lab para terminar de actualizar.');
 
 // Con la app abierta en dos ventanas, los cambios de una llegan a la otra.
 const channel = 'BroadcastChannel' in globalThis ? new BroadcastChannel('hanzilab-lists') : null;
@@ -15,6 +23,10 @@ async function reload() {
     const data = await loadUserData();
     state.lists = data.lists.sort((a, b) => a.createdAt - b.createdAt);
     state.items = data.items;
+    progress = {
+      cards: new Map(data.cards.map((c) => [cardKey(c), c])),
+      days: new Map(data.days.map((d) => [d.day, d])),
+    };
     state.status = 'ready';
   } catch (error) {
     console.error('No se pudieron leer las listas', error);
@@ -49,7 +61,15 @@ const membership = $derived.by(() => {
   return map;
 });
 
-const snapshot = (): UserData => ({ lists: $state.snapshot(state.lists), items: $state.snapshot(state.items) });
+// randomUUID solo existe con HTTPS; al probar por la red local desde el iPad no lo hay.
+const newId = () => crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+
+const snapshot = (): Backup => ({
+  lists: $state.snapshot(state.lists),
+  items: $state.snapshot(state.items),
+  cards: [...progress.cards.values()],
+  days: [...progress.days.values()],
+});
 
 export const lists = {
   get all() {
@@ -69,13 +89,17 @@ export const lists = {
   snapshot,
 
   async create(name: string): Promise<string> {
-    const list = { id: crypto.randomUUID(), name: name.trim(), createdAt: Date.now() };
-    await commit(putUserData({ lists: [list], items: [] }));
+    const list = { id: newId(), name: name.trim(), createdAt: Date.now() };
+    await commit(putUserData({ lists: [list] }));
     return list.id;
   },
   async rename(id: string, name: string) {
     const list = lists.get(id);
-    if (list) await commit(putUserData({ lists: [{ ...$state.snapshot(list), name: name.trim() }], items: [] }));
+    if (list) await commit(putUserData({ lists: [{ ...$state.snapshot(list), name: name.trim() }] }));
+  },
+  async setCards(id: string, cards: CardType[]) {
+    const list = lists.get(id);
+    if (list) await commit(putUserData({ lists: [{ ...$state.snapshot(list), cards }] }));
   },
   async remove(id: string) {
     if (id !== FAVORITES) await commit(removeList(id));
@@ -83,15 +107,22 @@ export const lists = {
   async toggle(listId: string, { simp, pinyinNum }: WordRef) {
     const item = { listId, simp, pinyinNum, addedAt: Date.now() };
     const exists = lists.has(listId, item);
-    await commit(exists ? removeItem(item) : putUserData({ lists: [], items: [item] }));
+    await commit(exists ? removeItem(item) : putUserData({ items: [item] }));
     if (!exists) void navigator.storage?.persist?.(); // pedir al navegador que no borre las listas
   },
   /** Devuelve una palabra quitada a su sitio, con su fecha original. */
-  restore: (item: ListItem) => commit(putUserData({ lists: [], items: [item] })),
-  async importBackup(backup: UserData) {
+  restore: (item: ListItem) => commit(putUserData({ items: [item] })),
+  get progress() {
+    return progress;
+  },
+  saveReview: (card: Progress, day: DayLog) => commit(putUserData({ cards: [card], days: [day] })),
+  /** Vuelve al estado anterior a un repaso; sin `before`, la tarjeta era nueva. */
+  undoReview: (card: CardRef, before: Progress | undefined, day: DayLog) =>
+    commit(before ? putUserData({ cards: [before], days: [day] }) : removeCard(card, day)),
+  async importBackup(backup: Backup) {
     const added = additions(snapshot(), backup);
-    if (added.lists.length || added.items.length) await commit(putUserData(added));
-    return { lists: added.lists.length, items: added.items.length };
+    if (Object.values(added).some((rows) => rows.length)) await commit(putUserData(added));
+    return { lists: added.lists.length, items: added.items.length, cards: added.cards.length };
   },
 };
 

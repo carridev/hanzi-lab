@@ -2,7 +2,7 @@
 
 Herramienta personal y gratuita para aprender vocabulario chino. La especificación completa está en [SPEC.md](SPEC.md).
 
-**Estado:** fases 1 (datos), 2 (buscador y ficha), 3 (trazos, desglose y palabras por nivel), 4 (sin conexión y despliegue), 5 (listas y copia de seguridad) y 6 (práctica de trazos) terminadas. Faltan flashcards y PDF.
+**Estado:** fases 1 (datos), 2 (buscador y ficha), 3 (trazos, desglose y palabras por nivel), 4 (sin conexión y despliegue), 5 (listas y copia de seguridad), 6 (práctica de trazos) y 7 (flashcards) terminadas. Falta el PDF.
 
 ## Uso
 
@@ -44,7 +44,7 @@ La app usa rutas con `#`, así que cualquier ficha se puede enlazar: `#/w/你好
 
 Las listas se guardan en IndexedDB, solo en el dispositivo. Cada palabra se identifica por su forma y su lectura (`行` + `hang2`), así que sobrevive a las actualizaciones del diccionario.
 
-- **Copia (JSON):** en Ajustes. Importar añade lo que falta; nunca borra ni cambia lo que ya hay.
+- **Copia (JSON):** en Ajustes. Incluye listas y progreso de las flashcards. Importar añade lo que falta, no borra nada y, de cada tarjeta, conserva el repaso más reciente.
 - **CSV:** desde cada lista, con las cabeceras que Anki reconoce (Archivo › Importar).
 
 ## Práctica de trazos
@@ -52,6 +52,15 @@ Las listas se guardan en IndexedDB, solo en el dispositivo. Cada palabra se iden
 Se abre desde una palabra, un carácter o una lista entera. Corrige trazo a trazo con el modo quiz de Hanzi Writer.
 
 Hanzi Writer corta el trazo con cualquier contacto, así que `src/lib/pen-input.ts` filtra antes los punteros para que la palma no moleste al usar el Apple Pencil. Después de usar el Pencil, los dedos no dibujan durante 20 segundos.
+
+## Flashcards
+
+Cada lista es un mazo, con los tipos de tarjeta que se marquen en Estudiar. Los repasos los programa FSRS (`ts-fsrs` 5, porque la versión 6 pide Node 24).
+
+- El progreso es de la palabra, no de la lista: si está en dos listas, se repasa una vez.
+- De cada palabra se estrena una tarjeta al día, para que una no dé la respuesta de otra.
+- El día de estudio cambia a las 4:00.
+- En el Mac: espacio muestra la respuesta, 1–4 valora, R repite el audio y Z deshace.
 
 ## Orden de resultados
 
