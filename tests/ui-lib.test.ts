@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { charHref, parseRoute, wordHref } from '../src/lib/route';
 import { layoutOf, originOf } from '../src/lib/structure';
 import type { Char } from '../src/lib/types';
-import { mandarinVoices } from '../src/lib/voices';
+import { mandarinVoices, slowRate } from '../src/lib/voices';
 
 describe('rutas', () => {
   it('lee los enlaces de la especificación', () => {
@@ -49,4 +49,9 @@ describe('estructura de los caracteres', () => {
     expect(originOf(char)).toEqual({ type: 'Semántico y fonético', semantic: '女', phonetic: '马', hint: 'woman' });
     expect(originOf({} as Char)).toBeUndefined();
   });
+});
+
+it('«Lento» pide el mínimo a las voces de Apple y la mitad a las demás', () => {
+  expect(slowRate(0.9, true)).toBe(0.1);
+  expect(slowRate(0.9, false)).toBe(0.45);
 });
