@@ -11,7 +11,7 @@
   import { numToMarked } from '../lib/pinyin';
   import { hanziOf } from '../lib/practice';
   import { pwa } from '../lib/pwa.svelte';
-  import { listHref, practiceListHref, wordHref } from '../lib/route';
+  import { listHref, practiceListHref, studyHref, wordHref } from '../lib/route';
   import { router } from '../lib/router.svelte';
   import { dateStamp, safeName, saveFile } from '../lib/save-file';
   import { saving, toast } from '../lib/toast.svelte';
@@ -102,6 +102,7 @@
         <option value="hsk">Por nivel HSK</option>
         <option value="pinyin">Por pinyin</option>
       </select>
+      {#if id && entries.length}<a class="button" href={studyHref(id)}>Estudiar</a>{/if}
       {#if id && entries.some(({ item }) => hanziOf(item.simp).length)}
         <a class="button" href={practiceListHref(id)}>Practicar trazos</a>
       {/if}

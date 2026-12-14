@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { PEN_PRIORITY_MS, StrokeInput } from '../src/lib/pen-input';
+import { frontDefs } from '../src/lib/front';
 import { hanziOf, strokeNotes, totalMistakes } from '../src/lib/practice';
-import { parseRoute, practiceHref, practiceListHref } from '../src/lib/route';
+import { parseRoute, practiceHref, practiceListHref, studyHref } from '../src/lib/route';
 
 function setup() {
   const log: string[] = [];
@@ -81,6 +82,14 @@ describe('práctica', () => {
     expect(parseRoute(practiceHref('你好', 'ni3 hao3'))).toEqual({ name: 'practice', simp: '你好', pinyinNum: 'ni3 hao3' });
     expect(parseRoute(practiceHref('好'))).toEqual({ name: 'practice', simp: '好' });
     expect(parseRoute(practiceListHref('favoritos'))).toEqual({ name: 'practice-list', id: 'favoritos' });
+    expect(parseRoute(studyHref('todo'))).toEqual({ name: 'study', deck: 'todo' });
+    expect(parseRoute('#/estudiar')).toEqual({ name: 'study' });
     expect(parseRoute('#/practicar')).toEqual({ name: 'search' });
+  });
+
+  it('la pregunta no contiene la respuesta', () => {
+    const word = { simp: '马', trad: '馬' };
+    expect(frontDefs(['horse', 'abbr. for 马来西亚'], word)).toEqual(['horse']);
+    expect(frontDefs(['variant of 馬'], word)).toEqual(['variant of ～']);
   });
 });

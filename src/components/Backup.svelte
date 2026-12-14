@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { BackupError, parseBackup, toBackup } from '../lib/lists';
+  import { BackupError, parseBackup, toBackup } from '../lib/backup';
   import { lists } from '../lib/lists.svelte';
   import { dateStamp, saveFile } from '../lib/save-file';
   import { load, save } from '../lib/storage';
@@ -29,8 +29,8 @@
       result = {
         ok: true,
         text:
-          added.lists || added.items
-            ? `Copia importada: ${count(added.lists, 'lista nueva', 'listas nuevas')} y ${count(added.items, 'palabra añadida', 'palabras añadidas')}.`
+          added.lists || added.items || added.cards
+            ? `Copia importada: ${count(added.lists, 'lista nueva', 'listas nuevas')}, ${count(added.items, 'palabra añadida', 'palabras añadidas')} y ${count(added.cards, 'tarjeta actualizada', 'tarjetas actualizadas')}.`
             : 'Ya tenías todo lo que contiene la copia.',
       };
     } catch (error) {
@@ -41,8 +41,8 @@
 </script>
 
 <p>
-  Guarda tus listas en un fichero, por ejemplo en iCloud Drive, para recuperarlas o pasarlas a otro dispositivo. Al importar
-  se añade lo que falta y no se borra nada.
+  Guarda tus listas y tu progreso en un fichero, por ejemplo en iCloud Drive, para recuperarlos o pasarlos a otro
+  dispositivo. Al importar se añade lo que falta, no se borra nada y de cada tarjeta queda el repaso más reciente.
 </p>
 <p class="last">
   {last ? `Última copia: ${new Date(last).toLocaleDateString('es', { dateStyle: 'long' })}.` : 'Todavía no has hecho ninguna copia.'}

@@ -10,7 +10,7 @@ export const saveSort = (by: SortBy) => save(SORT_KEY, by);
 /** Las palabras de una lista, ordenadas y con sus datos del diccionario. */
 export function entriesOf(listId: string, by: SortBy): Entry[] {
   const entries = lists.itemsOf(listId).map((item): Entry => {
-    const word = dictionary.readings(item.simp).find((w) => w.pinyinNum === item.pinyinNum);
+    const word = dictionary.find(item.simp, item.pinyinNum);
     return word ? { item, word } : { item };
   });
   return sortEntries(entries, by);

@@ -4,9 +4,9 @@
   import Pinyin from '../components/Pinyin.svelte';
   import StrokePad from '../components/StrokePad.svelte';
   import StrokeSummary from '../components/StrokeSummary.svelte';
-  import { loadChar, loadStrokes } from '../lib/chars';
   import { dictionary } from '../lib/dictionary.svelte';
   import { hanziOf, mistakesLabel, totalMistakes, type StrokeResult } from '../lib/practice';
+  import { loadPracticeChars } from '../lib/practice-chars';
   import { router } from '../lib/router.svelte';
   import { settings } from '../lib/settings.svelte';
 
@@ -27,16 +27,9 @@
     return readings.find((r) => r.pinyinNum === item?.pinyinNum) ?? readings[0];
   });
 
-  /** Los caracteres de la palabra que tienen trazos, ya cargados. */
-  const prepare = async (simp: string) =>
-    (
-      await Promise.all(
-        hanziOf(simp).map(async (char) => ((await loadChar(char)).strokes ? { char, data: await loadStrokes(char) } : null)),
-      )
-    ).filter((c) => c !== null);
   const loading = $derived.by(() => {
     void attempt;
-    return prepare(item?.simp ?? '');
+    return loadPracticeChars(item?.simp ?? '');
   });
 
   function goToWord(index: number) {

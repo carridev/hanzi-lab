@@ -40,6 +40,12 @@ export const dictionary = {
   /** Todas las lecturas de una forma, la más útil primero. */
   readings: (simp: string): Word[] =>
     state.status === 'ready' ? (data!.bySimp.get(simp) ?? []).map((id) => decodeWord(id, data!.rows[id]!)) : [],
+  /** Una lectura concreta, como se guarda en las listas. */
+  find: (simp: string, pinyinNum: string): Word | undefined => {
+    if (state.status !== 'ready') return undefined;
+    const id = data!.bySimp.get(simp)?.find((i) => data!.rows[i]![2] === pinyinNum);
+    return id === undefined ? undefined : decodeWord(id, data!.rows[id]!);
+  },
   /** Enlace a la ficha; incluye la lectura si la forma tiene varias. */
   href: (word: Word): string =>
     (data?.bySimp.get(word.simp)?.length ?? 0) > 1 ? wordHref(word.simp, word.pinyinNum) : wordHref(word.simp),

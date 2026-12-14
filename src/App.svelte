@@ -13,6 +13,8 @@
   import Practice from './routes/Practice.svelte';
   import Search from './routes/Search.svelte';
   import Settings from './routes/Settings.svelte';
+  import Study from './routes/Study.svelte';
+  import StudySession from './routes/StudySession.svelte';
   import WordCard from './routes/WordCard.svelte';
 
   const route = $derived(router.route);
@@ -20,11 +22,13 @@
   const side = $derived(router.side);
   const isPractice = $derived(route.name === 'practice' || route.name === 'practice-list');
   const isSettings = $derived(route.name === 'settings' || route.name === 'credits');
-  const isFull = $derived(isSettings || isPractice);
-  const needsWords = $derived(isCard || isPractice);
+  const isStudy = $derived(route.name === 'study');
+  const isFull = $derived(isSettings || isPractice || isStudy);
+  const needsWords = $derived(isCard || isPractice || isStudy);
+  const hasBack = $derived(isCard || isPractice || route.name === 'credits' || (route.name === 'study' && !!route.deck));
 
   $effect(() => {
-    const title = { search: '', word: '', char: '', lists: 'Listas', practice: 'Práctica', 'practice-list': 'Práctica', settings: 'Ajustes', credits: 'Créditos' }[route.name];
+    const title = { search: '', word: '', char: '', lists: 'Listas', study: 'Estudiar', practice: 'Práctica', 'practice-list': 'Práctica', settings: 'Ajustes', credits: 'Créditos' }[route.name];
     const label = route.name === 'word' ? route.simp : route.name === 'char' ? route.char : title;
     document.title = label ? `${label} · Hanzi Lab` : 'Hanzi Lab';
   });
@@ -43,7 +47,7 @@
     <Lists id={side.name === 'lists' ? side.id : undefined} />
   </div>
   <div class="pane detail">
-    {#if needsWords || route.name === 'credits'}{@render backBar()}{/if}
+    {#if hasBack}{@render backBar()}{/if}
     {#key route}
       <div class="scroll">
         {#if route.name === 'settings'}<Settings />
@@ -57,8 +61,11 @@
         {:else if route.name === 'word'}<WordCard simp={route.simp} pinyinNum={route.pinyinNum} />
         {:else if route.name === 'char'}<CharCard char={route.char} />
         {:else if route.name === 'practice'}<Practice items={[route]} />
-        {:else if route.name === 'practice-list'}
-          {#if lists.status === 'ready'}<Practice items={entriesOf(route.id, loadSort()).map((e) => e.item)} />
+        {:else if route.name === 'practice-list' || route.name === 'study'}
+          {#if lists.status === 'ready'}
+            {#if route.name === 'study' && !route.deck}<Study />
+            {:else if route.name === 'study'}<StudySession listIds={route.deck === 'todo' ? lists.all.map((l) => l.id) : [route.deck!]} />
+            {:else}<Practice items={entriesOf(route.id, loadSort()).map((e) => e.item)} />{/if}
           {:else if lists.status === 'error'}<p class="empty" role="alert">No se puede acceder a tus listas.</p>{/if}
         {:else}<p class="empty">{side.name === 'lists' ? 'Abre una palabra de tus listas para ver aquí su ficha.' : 'Busca una palabra y ábrela para ver aquí su ficha.'}</p>{/if}
       </div>
@@ -82,8 +89,9 @@
 {/if}
 
 <nav aria-label="Principal">
-  <a href="#/" aria-current={!isSettings && side.name === 'search' ? 'page' : undefined}><Icon name="search" /> Buscar</a>
-  <a href="#/listas" aria-current={!isSettings && side.name === 'lists' ? 'page' : undefined}><Icon name="list" /> Listas</a>
+  <a href="#/" aria-current={!isSettings && !isStudy && side.name === 'search' ? 'page' : undefined}><Icon name="search" /> Buscar</a>
+  <a href="#/listas" aria-current={!isSettings && !isStudy && side.name === 'lists' ? 'page' : undefined}><Icon name="list" /> Listas</a>
+  <a href="#/estudiar" aria-current={isStudy ? 'page' : undefined}><Icon name="cards" /> Estudiar</a>
   <a href="#/ajustes" aria-current={isSettings ? 'page' : undefined}><Icon name="settings" /> Ajustes</a>
 </nav>
 

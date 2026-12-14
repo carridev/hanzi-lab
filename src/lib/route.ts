@@ -5,6 +5,8 @@ export type Route =
   | { name: 'practice'; simp: string; pinyinNum?: string }
   | { name: 'practice-list'; id: string }
   | { name: 'lists'; id?: string }
+  /** Con `deck` ('todo' o el id de una lista), una sesión de estudio. */
+  | { name: 'study'; deck?: string }
   | { name: 'settings' }
   | { name: 'credits' };
 
@@ -12,7 +14,7 @@ const readingOf = (part: string | undefined) => (part ? { pinyinNum: part.replac
 const wordPath = (simp: string, pinyinNum?: string) =>
   `${encodeURIComponent(simp)}${pinyinNum ? `/${encodeURIComponent(pinyinNum.replace(/ /g, '_'))}` : ''}`;
 
-/** "#/w/你好", "#/w/行/hang2", "#/c/好", "#/practicar/好", "#/practicar-lista/{id}", "#/listas/{id}", "#/ajustes", "#/creditos". Lo desconocido lleva al buscador. */
+/** "#/w/你好", "#/w/行/hang2", "#/c/好", "#/practicar/好", "#/practicar-lista/{id}", "#/listas/{id}", "#/estudiar/{mazo}", "#/ajustes", "#/creditos". Lo desconocido lleva al buscador. */
 export function parseRoute(hash: string): Route {
   let parts: string[];
   try {
@@ -28,6 +30,7 @@ export function parseRoute(hash: string): Route {
   if (section === 'practicar-lista' && value) return { name: 'practice-list', id: value };
   if (section === 'c' && value) return { name: 'char', char: [...value][0]! };
   if (section === 'listas') return value ? { name: 'lists', id: value } : { name: 'lists' };
+  if (section === 'estudiar') return value ? { name: 'study', deck: value } : { name: 'study' };
   if (section === 'ajustes') return { name: 'settings' };
   if (section === 'creditos') return { name: 'credits' };
   return { name: 'search' };
@@ -39,6 +42,7 @@ export const wordHref = (simp: string, pinyinNum?: string) => `#/w/${wordPath(si
 export const practiceHref = (simp: string, pinyinNum?: string) => `#/practicar/${wordPath(simp, pinyinNum)}`;
 export const practiceListHref = (id: string) => `#/practicar-lista/${encodeURIComponent(id)}`;
 
+export const studyHref = (deck: string) => `#/estudiar/${encodeURIComponent(deck)}`;
 export const listHref = (id: string) => `#/listas/${encodeURIComponent(id)}`;
 
 export const charHref = (char: string) => `#/c/${encodeURIComponent(char)}`;

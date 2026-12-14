@@ -12,11 +12,13 @@
     char,
     data,
     run,
+    outline,
     oncomplete,
-  }: { char: string; data: CharacterJson; run: number; oncomplete: (strokes: StrokeResult[]) => void } = $props();
+  }: { char: string; data: CharacterJson; run: number; /** Si falta, lo que diga Ajustes. */ outline?: boolean; oncomplete: (strokes: StrokeResult[]) => void } = $props();
 
   const SIZE = 400; // unidades internas: el SVG se escala por CSS
   const systemDark = new MediaQuery('(prefers-color-scheme: dark)');
+  const showOutline = $derived(outline ?? settings.practiceOutline);
   const total = $derived(data.strokes.length);
 
   let box = $state<HTMLElement>();
@@ -84,7 +86,7 @@
     void (async () => {
       await current.setCharacter(symbol);
       if (stale) return;
-      if (settings.practiceOutline) void current.showOutline({ duration: 0 });
+      if (untrack(() => showOutline)) void current.showOutline({ duration: 0 });
       await current.quiz({
         onMistake: ({ isBackwards }) => {
           const stroke = strokes[done];
@@ -108,8 +110,7 @@
   });
 
   $effect(() => {
-    const show = settings.practiceOutline;
-    void (show ? writer?.showOutline({ duration: 0 }) : writer?.hideOutline({ duration: 0 }));
+    void (showOutline ? writer?.showOutline({ duration: 0 }) : writer?.hideOutline({ duration: 0 }));
   });
 
   // Un cambio de tema a mitad de carácter solo cambia los colores.
@@ -166,7 +167,7 @@
   <div
     class="surface"
     role="img"
-    aria-label={settings.practiceOutline ? `Traza el carácter ${char}` : 'Traza el carácter'}
+    aria-label={showOutline ? `Traza el carácter ${char}` : 'Traza el carácter'}
     use:noDefault
     onpointerdown={down}
     onpointermove={(e) => input.move(toPen(e))}
