@@ -1,7 +1,7 @@
 <script lang="ts">
   import Modal from '../components/Modal.svelte';
   import { lists } from '../lib/lists.svelte';
-  import { studyHref } from '../lib/route';
+  import { drillHref, studyHref } from '../lib/route';
   import { settings } from '../lib/settings.svelte';
   import { CARD_LABELS, CARD_TYPES, queueSize, type CardType } from '../lib/srs';
   import { study, typesOf } from '../lib/study.svelte';
@@ -46,6 +46,7 @@
   {:else}
     <p class="notice">
       No queda nada por hoy.{#if today.fresh >= settings.newPerDay}{' '}Ya has llegado al límite de tarjetas nuevas.{/if}
+      Si quieres seguir, abre los ejercicios de una lista y pulsa Practicar.
     </p>
   {/if}
   {#if today.reviews}<p class="muted">Hoy llevas {today.reviews} {today.reviews === 1 ? 'repaso' : 'repasos'}.</p>{/if}
@@ -86,10 +87,19 @@
   <Modal title="Ejercicios de {lists.get(id)?.name}" onclose={() => (editing = null)}>
     <form onchange={(e) => saveTypes(id, e.currentTarget)}>
       {#each CARD_TYPES as type}
-        <label>{CARD_LABELS[type]} <input type="checkbox" name="type" value={type} checked={typesOf(id).includes(type)} /></label>
+        <div class="type">
+          <label><input type="checkbox" name="type" value={type} checked={typesOf(id).includes(type)} /> {CARD_LABELS[type]}</label>
+          {#if lists.itemsOf(id).length}
+            <a class="button" aria-label="Practicar ahora: {CARD_LABELS[type]}" href={drillHref(id, type)}>Practicar</a>
+          {/if}
+        </div>
       {/each}
     </form>
-    <p class="muted help">Los que marques se reparten entre las palabras nuevas. Cada palabra estrena como mucho uno al día. Sin
+    <p class="muted help">
+      <strong>Practicar</strong> empieza ahora con ese ejercicio, las veces que quieras, sin cambiar tus repasos.
+    </p>
+    <p class="muted help">
+      Las casillas eligen los del estudio diario. Los que marques se reparten entre las palabras nuevas. Cada palabra estrena como mucho uno al día. Sin
       ninguno marcado, la lista no se estudia. Al desmarcar uno se conserva su progreso.</p>
   </Modal>
 {/if}
@@ -176,6 +186,18 @@
     gap: 16px;
     min-height: 52px;
     border-bottom: 1px solid var(--line);
+  }
+  .type {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .type label {
+    flex: 1;
+    justify-content: flex-start;
+    gap: 12px;
+    border: 0;
   }
   input {
     flex: none;

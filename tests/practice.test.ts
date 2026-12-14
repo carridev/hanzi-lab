@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PEN_PRIORITY_MS, StrokeInput } from '../src/lib/pen-input';
 import { frontDefs } from '../src/lib/front';
 import { hanziOf, strokeNotes, totalMistakes } from '../src/lib/practice';
-import { parseRoute, practiceHref, practiceListHref, studyHref } from '../src/lib/route';
+import { parseRoute, practiceHref, practiceListHref, drillHref, studyHref } from '../src/lib/route';
 
 function setup() {
   const log: string[] = [];
@@ -83,6 +83,7 @@ describe('práctica', () => {
     expect(parseRoute(practiceHref('好'))).toEqual({ name: 'practice', simp: '好' });
     expect(parseRoute(practiceListHref('favoritos'))).toEqual({ name: 'practice-list', id: 'favoritos' });
     expect(parseRoute(studyHref('todo'))).toEqual({ name: 'study', deck: 'todo' });
+    expect(parseRoute(drillHref('hsk:1:verbo', 'pinyin'))).toEqual({ name: 'drill', id: 'hsk:1:verbo', type: 'pinyin' });
     expect(parseRoute('#/estudiar')).toEqual({ name: 'study' });
     expect(parseRoute('#/practicar')).toEqual({ name: 'search' });
   });

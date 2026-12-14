@@ -1,22 +1,26 @@
 import { dictionary } from './dictionary.svelte';
+import { wordKey } from './lists';
 import { lists } from './lists.svelte';
 import { settings } from './settings.svelte';
 import {
-  CARD_TYPES, DEFAULT_TYPES, buildQueue, cardKey, dayKey, streak, type CardRef, type CardType, type DayLog, type Progress,
+  CARD_TYPES, DEFAULT_TYPES, buildQueue, cardKey, dayKey, practiceRound, streak, type CardRef, type CardType, type DayLog, type Progress,
 } from './srs';
 
 export const typesOf = (listId: string): CardType[] => lists.get(listId)?.cards ?? DEFAULT_TYPES;
 
-/** Tarjetas de varias listas: primero las palabras que se guardaron antes. */
+/** Palabras de una lista: primero las que se guardaron antes. */
+const wordsOf = (listId: string) =>
+  lists
+    .itemsOf(listId)
+    .filter(({ simp, pinyinNum }) => dictionary.find(simp, pinyinNum))
+    .sort((a, b) => Math.abs(a.addedAt) - Math.abs(b.addedAt)); // en las predefinidas es negativa: antes las frecuentes
+
+/** Tarjetas de varias listas. */
 const deckOf = (listIds: string[]): CardRef[] =>
   listIds.flatMap((id) => {
     const enabled = typesOf(id);
     const types = CARD_TYPES.filter((t) => enabled.includes(t));
-    return lists
-      .itemsOf(id)
-      .filter(({ simp, pinyinNum }) => dictionary.find(simp, pinyinNum))
-      .sort((a, b) => Math.abs(a.addedAt) - Math.abs(b.addedAt)) // en las predefinidas es negativa: antes las frecuentes
-      .flatMap(({ simp, pinyinNum }) => types.map((type) => ({ simp, pinyinNum, type })));
+    return wordsOf(id).flatMap(({ simp, pinyinNum }) => types.map((type) => ({ simp, pinyinNum, type })));
   });
 
 const dayLog = (now: number): DayLog => {
@@ -30,6 +34,12 @@ export const study = {
   streak: (now: number) => streak(lists.progress.days, now),
   today: dayLog,
   progressOf: (card: CardRef) => lists.progress.cards.get(cardKey(card)),
+
+  /** Ronda de práctica libre: no cuenta para el límite diario ni cambia los repasos. */
+  round: (listId: string, type: CardType, done: ReadonlySet<string>): CardRef[] =>
+    practiceRound(wordsOf(listId), new Set([...lists.progress.cards.values()].map(wordKey)), done).map(
+      ({ simp, pinyinNum }) => ({ simp, pinyinNum, type }),
+    ),
 
   /** Guarda un repaso y devuelve cómo deshacerlo. */
   async review(card: CardRef, outcome: Progress): Promise<() => Promise<void>> {
