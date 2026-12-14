@@ -3,6 +3,7 @@ import { Rating, State } from 'ts-fsrs';
 import {
   buildQueue, cardKey, dayKey, dayStart, intervalLabel, nextCard, queueSize, rate, streak,
   type CardRef, type CardType, type DayLog, type Grade, type Progress,
+  practiceRound,
 } from '../src/lib/srs';
 
 const MIN = 60_000;
@@ -115,6 +116,22 @@ describe('cola del día', () => {
     const q = { learning: [], due: [a], fresh: [ref('新')] };
     expect(nextCard(q, NOW, '好 x1')?.simp).toBe('新');
     expect(nextCard({ ...q, fresh: [] }, NOW, '好 x1')?.simp).toBe('好');
+  });
+});
+
+describe('práctica libre', () => {
+  const words = Array.from({ length: 50 }, (_, i) => ({ simp: `p${i}`, pinyinNum: 'x1' }));
+  const keys = (list: typeof words) => new Set(list.map((w) => `${w.simp} x1`));
+
+  it('la ronda lleva las empezadas y completa con las primeras de la lista', () => {
+    const round = practiceRound(words, keys(words.slice(40, 45)), new Set());
+    expect(keys(round)).toEqual(keys([...words.slice(40, 45), ...words.slice(0, 15)]));
+  });
+  it('no repite entre rondas hasta agotar la lista', () => {
+    const last = practiceRound(words, new Set(), keys(words.slice(0, 40)));
+    expect(keys(last)).toEqual(keys(words.slice(40)));
+    expect(practiceRound(words, new Set(), keys(words))).toHaveLength(20);
+    expect(practiceRound([], new Set(), new Set())).toEqual([]);
   });
 });
 

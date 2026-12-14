@@ -60,6 +60,7 @@ Cada lista es un mazo, con los tipos de tarjeta que se marquen en Estudiar. Los 
 - El progreso es de la palabra, no de la lista: si está en dos listas, se repasa una vez.
 - Tipos: hanzi → pinyin y significado, significado → hanzi, pinyin → hanzi y audio → hanzi. Si no se ve el hanzi, se puede dibujar (se desactiva en Estudiar) y, con pinyin o audio, pedir el significado como pista.
 - De cada palabra se estrena una tarjeta al día, para que una no dé la respuesta de otra. Es del tipo activado que menos se haya estrenado, para que se mezclen.
+- «Practicar», en los ejercicios de una lista, lanza rondas de 20 palabras de un solo tipo. No cuenta para el límite diario ni cambia los repasos.
 - El día de estudio cambia a las 4:00.
 - En el Mac: espacio muestra la respuesta, 1–4 valora, R repite el audio y Z deshace.
 

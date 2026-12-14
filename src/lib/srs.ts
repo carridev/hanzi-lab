@@ -180,3 +180,25 @@ export function nextCard(queue: Queue, now: number, lastWord?: string): CardRef 
   const soon = queue.learning.filter((c) => c.due <= now + LEARN_AHEAD_MS);
   return other(ready) ?? other(queue.due) ?? other(queue.fresh) ?? other(soon) ?? queue.due[0] ?? soon[0] ?? queue.fresh[0];
 }
+
+// ---------------------------------------------------------- Práctica libre
+
+const ROUND_SIZE = 20;
+
+/**
+ * Palabras para una ronda de práctica: primero las ya empezadas, barajadas, y si no llegan,
+ * las siguientes de la lista. `done` son las de rondas anteriores, que solo vuelven al agotarse.
+ */
+export function practiceRound<T extends WordRef>(
+  words: T[],
+  started: ReadonlySet<string>,
+  done: ReadonlySet<string>,
+  random: () => number = Math.random,
+): T[] {
+  const left = words.filter((w) => !done.has(wordKey(w)));
+  const pool = left.length ? left : words;
+  const shuffle = (list: T[]) =>
+    list.map((w) => ({ w, order: random() })).sort((a, b) => a.order - b.order).map(({ w }) => w);
+  const known = shuffle(pool.filter((w) => started.has(wordKey(w))));
+  return shuffle([...known, ...pool.filter((w) => !started.has(wordKey(w)))].slice(0, ROUND_SIZE));
+}

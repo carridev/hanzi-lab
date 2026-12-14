@@ -22,13 +22,13 @@
   const side = $derived(router.side);
   const isPractice = $derived(route.name === 'practice' || route.name === 'practice-list');
   const isSettings = $derived(route.name === 'settings' || route.name === 'credits');
-  const isStudy = $derived(route.name === 'study');
+  const isStudy = $derived(route.name === 'study' || route.name === 'drill');
   const isFull = $derived(isSettings || isPractice || isStudy);
   const needsWords = $derived(isCard || isPractice || isStudy);
-  const hasBack = $derived(isCard || isPractice || route.name === 'credits' || (route.name === 'study' && !!route.deck));
+  const hasBack = $derived(isCard || isPractice || route.name === 'credits' || route.name === 'drill' || (route.name === 'study' && !!route.deck));
 
   $effect(() => {
-    const title = { search: '', word: '', char: '', lists: 'Listas', study: 'Estudiar', practice: 'Práctica', 'practice-list': 'Práctica', settings: 'Ajustes', credits: 'Créditos' }[route.name];
+    const title = { search: '', word: '', char: '', lists: 'Listas', study: 'Estudiar', drill: 'Practicar', practice: 'Práctica', 'practice-list': 'Práctica', settings: 'Ajustes', credits: 'Créditos' }[route.name];
     const label = route.name === 'word' ? route.simp : route.name === 'char' ? route.char : title;
     document.title = label ? `${label} · Hanzi Lab` : 'Hanzi Lab';
   });
@@ -61,11 +61,12 @@
         {:else if route.name === 'word'}<WordCard simp={route.simp} pinyinNum={route.pinyinNum} />
         {:else if route.name === 'char'}<CharCard char={route.char} />
         {:else if route.name === 'practice'}<Practice items={[route]} />
-        {:else if route.name === 'practice-list' || route.name === 'study'}
+        {:else if route.name === 'practice-list' || isStudy}
           {#if lists.status === 'ready'}
             {#if route.name === 'study' && !route.deck}<Study />
             {:else if route.name === 'study'}<StudySession listIds={route.deck === 'todo' ? lists.all.map((l) => l.id) : [route.deck!]} />
-            {:else}<Practice items={entriesOf(route.id, loadSort()).map((e) => e.item)} />{/if}
+            {:else if route.name === 'drill'}<StudySession listIds={[route.id]} drill={route.type} />
+            {:else if route.name === 'practice-list'}<Practice items={entriesOf(route.id, loadSort()).map((e) => e.item)} />{/if}
           {:else if lists.status === 'error'}<p class="empty" role="alert">No se puede acceder a tus listas.</p>{/if}
         {:else}<p class="empty">{side.name === 'lists' ? 'Abre una palabra de tus listas para ver aquí su ficha.' : 'Busca una palabra y ábrela para ver aquí su ficha.'}</p>{/if}
       </div>

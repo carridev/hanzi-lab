@@ -10,11 +10,14 @@
   import { mistakesLabel } from '../lib/practice';
   import { settings } from '../lib/settings.svelte';
   import { speech } from '../lib/speech.svelte';
-  import { RATINGS, intervalLabel, nextCard, queueSize, rate, type CardRef, type Progress } from '../lib/srs';
+  import { RATINGS, intervalLabel, nextCard, queueSize, rate, type CardRef, type CardType, type Progress } from '../lib/srs';
   import { study } from '../lib/study.svelte';
   import { saving } from '../lib/toast.svelte';
 
-  let { listIds }: { listIds: string[] } = $props();
+  /** Con `drill`, práctica libre de un solo tipo: no cambia los repasos ni cuenta para el límite. */
+  let { listIds, drill }: { listIds: string[]; drill?: CardType } = $props();
+  let round: CardRef[] = []; // lo que queda de la ronda de práctica
+  const practiced = new Set<string>();
 
   let card = $state.raw<CardRef | undefined>();
   /** Con la respuesta a la vista: cómo quedaría la tarjeta con cada valoración. */
@@ -39,22 +42,42 @@
     turn++;
     if (next?.type === 'listening') speech.speak(next.simp);
   }
+  function startRound() {
+    round = study.round(listIds[0]!, drill!, practiced);
+    if (round.some((c) => practiced.has(wordKey(c)))) practiced.clear(); // lista agotada: vuelve a empezar
+    for (const c of round) practiced.add(wordKey(c));
+    reviewed = 0;
+    advance();
+  }
   function advance(lastWord?: string) {
+    if (drill) {
+      left = round.length;
+      show(round[0]);
+      return;
+    }
     const now = Date.now();
     const queue = study.queue(listIds, now);
     left = queueSize(queue);
     show(nextCard(queue, now, lastWord));
   }
-  untrack(() => advance());
+  untrack(() => (drill ? startRound() : advance()));
 
   function reveal() {
     if (!card || outcomes) return;
     const ref = card;
     const now = Date.now();
-    outcomes = RATINGS.map(({ grade }) => rate(ref, study.progressOf(ref), grade, now));
+    outcomes = drill ? [] : RATINGS.map(({ grade }) => rate(ref, study.progressOf(ref), grade, now));
   }
 
   async function answer(index: number) {
+    if (drill) {
+      const [done, ...rest] = round;
+      if (!done || !outcomes) return;
+      round = index ? rest : [...rest, done]; // las falladas vuelven al final
+      if (index) reviewed++;
+      advance();
+      return;
+    }
     const outcome = outcomes?.[index];
     if (!card || !outcome || busy) return;
     busy = true;
@@ -108,10 +131,18 @@
 
   {#if !card || !word}
     <div class="done">
-      <h1>{reviewed ? 'Has terminado por ahora' : 'No hay nada que estudiar ahora'}</h1>
-      {#if reviewed}
-        {@const days = study.streak(Date.now())}
-        <p>{reviewed} {reviewed === 1 ? 'repaso' : 'repasos'}. Llevas {days} {days === 1 ? 'día seguido' : 'días seguidos'} estudiando.</p>
+      {#if drill}
+        <h1>{reviewed ? 'Ronda terminada' : 'Esta lista no tiene palabras'}</h1>
+        {#if reviewed}
+          <p>Has practicado {reviewed} {reviewed === 1 ? 'palabra' : 'palabras'}.</p>
+          <button class="button" onclick={startRound}>Otra ronda</button>
+        {/if}
+      {:else}
+        <h1>{reviewed ? 'Has terminado por ahora' : 'No hay nada que estudiar ahora'}</h1>
+        {#if reviewed}
+          {@const days = study.streak(Date.now())}
+          <p>{reviewed} {reviewed === 1 ? 'repaso' : 'repasos'}. Llevas {days} {days === 1 ? 'día seguido' : 'días seguidos'} estudiando.</p>
+        {/if}
       {/if}
       <a class="button" href="#/estudiar">Volver a Estudiar</a>
     </div>
@@ -157,7 +188,10 @@
     {/key}
 
     <div class="actions">
-      {#if outcomes}
+      {#if outcomes && drill}
+        <button class="button rating" onclick={() => answer(0)}>Otra vez</button>
+        <button class="button rating" onclick={() => answer(2)}>La sé</button>
+      {:else if outcomes}
         {#each RATINGS as { label }, i}
           <button class="button rating" onclick={() => answer(i)}>
             {label}<span>{intervalLabel(outcomes[i]!.due - outcomes[i]!.lastReview)}</span>
