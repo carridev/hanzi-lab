@@ -35,7 +35,7 @@ describe('CSV para Anki', () => {
 
 describe('copia de seguridad', () => {
   const data: Backup = {
-    lists: [{ id: FAVORITES, name: 'Favoritos', createdAt: 0 }, { id: 'a', name: 'Comida', createdAt: 5, cards: ['production'] }],
+    lists: [{ id: FAVORITES, name: 'Favoritos', createdAt: 0 }, { id: 'a', name: 'Comida', createdAt: 5, cards: ['production', 'pinyin'] }],
     items: [item('好', 'hao3', 10), item('饭', 'fan4', 20, 'a')],
     cards: [card('好', 50), card('饭', 60)],
     days: [{ day: '2026-12-13', reviews: 5, fresh: 2 }, { day: '2026-12-14', reviews: 3, fresh: 1 }],

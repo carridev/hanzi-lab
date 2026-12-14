@@ -1,12 +1,13 @@
 import { Rating, State, createEmptyCard, fsrs, type Card, type Grade } from 'ts-fsrs';
 import { wordKey, type WordRef } from './lists';
 
-export const CARD_TYPES = ['recognition', 'production', 'listening'] as const;
+export const CARD_TYPES = ['recognition', 'production', 'pinyin', 'listening'] as const;
 export type CardType = (typeof CARD_TYPES)[number];
 export const DEFAULT_TYPES: CardType[] = ['recognition'];
 export const CARD_LABELS: Record<CardType, string> = {
   recognition: 'Hanzi → pinyin y significado',
   production: 'Significado → hanzi',
+  pinyin: 'Pinyin → hanzi y significado',
   listening: 'Audio → hanzi y significado',
 };
 
@@ -128,7 +129,8 @@ export type Queue = {
 
 /**
  * Lo que toca hoy de un mazo. `newLeft` son las tarjetas nuevas que aún caben hoy.
- * De cada palabra se estrena una tarjeta al día: ver dos seguidas daría la respuesta.
+ * De cada palabra se estrena una tarjeta al día (ver dos seguidas daría la respuesta), del
+ * tipo activado que menos se haya estrenado: así se mezclan desde el primer día.
  */
 export function buildQueue(deck: CardRef[], progress: ReadonlyMap<string, Progress>, now: number, newLeft: number): Queue {
   const queue: Queue = { learning: [], due: [], fresh: [] };
@@ -137,6 +139,9 @@ export function buildQueue(deck: CardRef[], progress: ReadonlyMap<string, Progre
   const seenWords = new Set<string>();
   for (const p of progress.values()) if (p.lastReview >= today) seenWords.add(wordKey(p));
 
+  const started = new Map<CardType, number>(); // tarjetas estrenadas de cada tipo
+  const countStart = (type: CardType) => started.set(type, (started.get(type) ?? 0) + 1);
+  const pending = new Map<string, CardRef[]>(); // palabra → tarjetas sin estrenar
   const added = new Set<string>();
   for (const ref of deck) {
     const key = cardKey(ref);
@@ -145,12 +150,21 @@ export function buildQueue(deck: CardRef[], progress: ReadonlyMap<string, Progre
     const p = progress.get(key);
     if (!p) {
       const word = wordKey(ref);
-      if (queue.fresh.length < newLeft && !seenWords.has(word)) {
-        queue.fresh.push(ref);
-        seenWords.add(word);
-      }
-    } else if (p.state !== State.Review) queue.learning.push(p);
+      if (seenWords.has(word)) continue;
+      const refs = pending.get(word);
+      if (refs) refs.push(ref);
+      else pending.set(word, [ref]);
+      continue;
+    }
+    countStart(ref.type);
+    if (p.state !== State.Review) queue.learning.push(p);
     else if (p.due < tomorrow) queue.due.push(p);
+  }
+  for (const refs of pending.values()) {
+    if (queue.fresh.length >= newLeft) break;
+    const least = refs.reduce((a, b) => ((started.get(b.type) ?? 0) < (started.get(a.type) ?? 0) ? b : a));
+    queue.fresh.push(least);
+    countStart(least.type);
   }
   queue.learning.sort((a, b) => a.due - b.due);
   queue.due.sort((a, b) => a.due - b.due);

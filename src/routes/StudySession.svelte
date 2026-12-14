@@ -20,6 +20,7 @@
   /** Con la respuesta a la vista: cómo quedaría la tarjeta con cada valoración. */
   let outcomes = $state.raw<Progress[] | null>(null);
   let written = $state<number | null>(null); // fallos al escribirla
+  let clue = $state(false); // significado a la vista antes de responder
   let left = $state(0);
   let reviewed = $state(0);
   let turn = $state(0);
@@ -27,13 +28,14 @@
   let busy = false;
 
   const word = $derived(card && dictionary.find(card.simp, card.pinyinNum));
-  const writing = $derived(card?.type === 'production' && settings.studyWrite && !outcomes);
+  const writing = $derived(card && card.type !== 'recognition' && settings.studyWrite && !outcomes);
   const manyReadings = $derived(card ? dictionary.readings(card.simp).length > 1 : false);
 
   function show(next: CardRef | undefined) {
     card = next;
     outcomes = null;
     written = null;
+    clue = false;
     turn++;
     if (next?.type === 'listening') speech.speak(next.simp);
   }
@@ -121,21 +123,25 @@
             <p class="ask">¿Cómo se lee y qué significa?</p>
             <p class="hanzi" lang="zh-Hans">{card.simp}</p>
             {#if manyReadings}<p class="note">Se lee de varias formas.{word.pos ? ` Esta: ${word.pos.join(', ')}.` : ''}</p>{/if}
-          {:else if card.type === 'production'}
+          {:else}
             <div class="question">
-              <p class="ask">¿Cómo se escribe?</p>
-              <div class="defs">
-                {@render defs('en', word.defs)}
-                {#if settings.showSpanish}{@render defs('es', word.defsEs)}{/if}
-              </div>
-              {#if word.pos}<p class="note">{word.pos.join(', ')}</p>{/if}
+              <p class="ask">{card.type === 'listening' ? 'Escucha: ¿qué palabra es?' : card.type === 'pinyin' ? '¿Qué palabra se lee así?' : '¿Cómo se escribe?'}</p>
+              {#if card.type === 'listening'}<AudioButtons text={card.simp} />
+              {:else if card.type === 'pinyin'}<p class="pinyin big"><Pinyin num={card.pinyinNum} /></p>{/if}
+              {#if card.type === 'production' || clue}
+                <div class="defs">
+                  {@render defs('en', word.defs)}
+                  {#if settings.showSpanish}{@render defs('es', word.defsEs)}{/if}
+                </div>
+                {#if word.pos}<p class="note">{word.pos.join(', ')}</p>{/if}
+              {:else}
+                <!-- Muchas palabras suenan igual: el significado dice cuál es. -->
+                <button class="button clue" onclick={() => (clue = true)}>Ver significado</button>
+              {/if}
             </div>
             {#if settings.studyWrite}
               <div class="pad"><WriteWord simp={card.simp} oncomplete={(mistakes) => { written = mistakes; reveal(); }} /></div>
             {/if}
-          {:else}
-            <p class="ask">Escucha: ¿qué palabra es?</p>
-            <AudioButtons text={card.simp} />
           {/if}
         {:else}
           <p class="hanzi" lang="zh-Hans">{card.simp}</p>
@@ -224,6 +230,19 @@
   .pinyin {
     font-size: 1.7rem;
     line-height: 1.3;
+  }
+  .big {
+    font-size: clamp(2.2rem, 9vw, 3.4rem);
+    overflow-wrap: anywhere;
+  }
+  .clue {
+    margin-top: 14px;
+  }
+  .defs {
+    margin-top: 12px;
+  }
+  .ask + .defs {
+    margin-top: 0;
   }
   .defs ul {
     list-style: none;
