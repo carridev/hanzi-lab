@@ -4,18 +4,21 @@
   import './lib/offline.svelte';
   import { pwa } from './lib/pwa.svelte';
   import { router } from './lib/router.svelte';
+  import { toast } from './lib/toast.svelte';
   import CharCard from './routes/CharCard.svelte';
   import Credits from './routes/Credits.svelte';
+  import Lists from './routes/Lists.svelte';
   import Search from './routes/Search.svelte';
   import Settings from './routes/Settings.svelte';
   import WordCard from './routes/WordCard.svelte';
 
   const route = $derived(router.route);
   const isCard = $derived(route.name === 'word' || route.name === 'char');
+  const side = $derived(router.side);
   const isFull = $derived(route.name === 'settings' || route.name === 'credits');
 
   $effect(() => {
-    const title = { search: '', word: '', char: '', settings: 'Ajustes', credits: 'Créditos' }[route.name];
+    const title = { search: '', word: '', char: '', lists: 'Listas', settings: 'Ajustes', credits: 'Créditos' }[route.name];
     const label = route.name === 'word' ? route.simp : route.name === 'char' ? route.char : title;
     document.title = label ? `${label} · Hanzi Lab` : 'Hanzi Lab';
   });
@@ -29,7 +32,10 @@
 
 <!-- El buscador sigue montado detrás de la ficha para conservar la consulta y el scroll. -->
 <main class:card={isCard} class:full={isFull}>
-  <div class="pane search" inert={isFull}><Search /></div>
+  <div class="pane side" class:active={side.name === 'search'} inert={isFull || side.name !== 'search'}><Search /></div>
+  <div class="pane side" class:active={side.name === 'lists'} inert={isFull || side.name !== 'lists'}>
+    <Lists id={side.name === 'lists' ? side.id : undefined} />
+  </div>
   <div class="pane detail">
     {#if isCard || route.name === 'credits'}{@render backBar()}{/if}
     {#key route}
@@ -44,11 +50,20 @@
           </div>
         {:else if route.name === 'word'}<WordCard simp={route.simp} pinyinNum={route.pinyinNum} />
         {:else if route.name === 'char'}<CharCard char={route.char} />
-        {:else}<p class="empty">Busca una palabra y ábrela para ver aquí su ficha.</p>{/if}
+        {:else}<p class="empty">{side.name === 'lists' ? 'Abre una palabra de tus listas para ver aquí su ficha.' : 'Busca una palabra y ábrela para ver aquí su ficha.'}</p>{/if}
       </div>
     {/key}
   </div>
 </main>
+
+{#if toast.current}
+  <div class="toast" role="status">
+    {toast.current.text}
+    {#if toast.current.action}
+      <button onclick={() => { toast.current?.action?.run(); toast.hide(); }}>{toast.current.action.label}</button>
+    {/if}
+  </div>
+{/if}
 
 {#if pwa.updateReady}
   <div class="update" role="status">
@@ -57,7 +72,8 @@
 {/if}
 
 <nav aria-label="Principal">
-  <a href="#/" aria-current={isFull ? undefined : 'page'}><Icon name="search" /> Buscar</a>
+  <a href="#/" aria-current={!isFull && side.name === 'search' ? 'page' : undefined}><Icon name="search" /> Buscar</a>
+  <a href="#/listas" aria-current={!isFull && side.name === 'lists' ? 'page' : undefined}><Icon name="list" /> Listas</a>
   <a href="#/ajustes" aria-current={isFull ? 'page' : undefined}><Icon name="settings" /> Ajustes</a>
 </nav>
 
@@ -79,7 +95,7 @@
     flex-direction: column;
     visibility: hidden; /* y no display:none, que perdería el scroll */
   }
-  main:not(.card, .full) .search,
+  main:not(.card, .full) .side.active,
   main:is(.card, .full) .detail {
     visibility: visible;
   }
@@ -117,6 +133,33 @@
     text-align: center;
   }
 
+  .toast {
+    position: fixed;
+    z-index: 1;
+    bottom: calc(76px + var(--safe-bottom));
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    min-height: 48px;
+    padding: 2px 16px;
+    transform: translateX(-50%);
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .toast button {
+    min-height: 44px;
+    margin-right: -10px;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .update {
     display: flex;
     flex: none;
@@ -154,10 +197,10 @@
 
   /* iPad en horizontal y Mac: buscador a la izquierda, ficha a la derecha. */
   @media (min-width: 900px) {
-    main:not(.full) .pane {
+    main:not(.full) :is(.side.active, .detail) {
       visibility: visible;
     }
-    main:not(.full) .search {
+    main:not(.full) .side {
       right: auto;
       width: 380px;
       border-right: 1px solid var(--line);

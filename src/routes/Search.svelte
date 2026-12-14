@@ -1,5 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
+  import FavoriteButton from '../components/FavoriteButton.svelte';
   import HskTag from '../components/HskTag.svelte';
   import Icon from '../components/Icon.svelte';
   import Pinyin from '../components/Pinyin.svelte';
@@ -61,7 +62,7 @@
   function onkeydown(event: KeyboardEvent) {
     if (event.key !== '/' || event.metaKey || event.ctrlKey) return;
     if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
-    if (router.route.name === 'settings' || router.route.name === 'credits') return;
+    if (router.side.name !== 'search' || router.route.name === 'settings' || router.route.name === 'credits') return;
     event.preventDefault();
     input?.focus();
     input?.select();
@@ -146,6 +147,7 @@
             </span>
             <span class="def">{word.defs[0]}</span>
           </a>
+          <FavoriteButton {word} />
         </li>
       {/each}
     </ul>
@@ -240,12 +242,14 @@
     list-style: none;
   }
   .results li {
+    display: flex;
+    padding: 0 8px;
     content-visibility: auto;
     contain-intrinsic-size: auto 78px;
   }
   .results a {
-    display: block;
-    margin: 0 8px;
+    flex: 1;
+    min-width: 0;
     padding: 10px 12px;
     border-radius: var(--radius);
     text-decoration: none;
