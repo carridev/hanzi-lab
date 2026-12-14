@@ -17,6 +17,10 @@ export type Settings = {
   /** Flashcards. */
   newPerDay: number;
   studyWrite: boolean;
+  /** Hoja de caligrafía: lado de la casilla en mm, casillas para calcar y filas. */
+  sheetCell: number;
+  sheetTraced: number;
+  sheetRows: number;
 };
 
 const defaults: Settings = {
@@ -30,6 +34,9 @@ const defaults: Settings = {
   practiceHintAfter: 3,
   newPerDay: 10,
   studyWrite: true,
+  sheetCell: 18,
+  sheetTraced: 3,
+  sheetRows: 1,
 };
 
 const KEY = 'hanzilab:settings';

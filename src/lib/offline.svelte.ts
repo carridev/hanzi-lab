@@ -1,9 +1,9 @@
-import { ALL_PACKS, packCache } from './data-files';
+import { ALL_DOWNLOADS } from './data-files';
 import { load, save } from './storage';
 
 const KEY = 'hanzilab:offline'; // el usuario pidió tenerlo todo descargado
 const PARALLEL = 4;
-const total = ALL_PACKS.length;
+const total = ALL_DOWNLOADS.length;
 const supported = 'caches' in globalThis;
 
 const state = $state<{ done: number; status: 'checking' | 'idle' | 'downloading' | 'error' }>({
@@ -11,13 +11,13 @@ const state = $state<{ done: number; status: 'checking' | 'idle' | 'downloading'
   status: supported ? 'checking' : 'idle',
 });
 
-const isCached = async (p: (typeof ALL_PACKS)[number]) =>
-  !!(await caches.match(p.url, { cacheName: packCache(p.folder) }));
+const isCached = async (p: (typeof ALL_DOWNLOADS)[number]) =>
+  !!(await caches.match(p.url, { cacheName: p.cache }));
 
 async function missing() {
-  const cached = await Promise.all(ALL_PACKS.map(isCached));
+  const cached = await Promise.all(ALL_DOWNLOADS.map(isCached));
   state.done = cached.filter(Boolean).length;
-  return ALL_PACKS.filter((_, i) => !cached[i]);
+  return ALL_DOWNLOADS.filter((_, i) => !cached[i]);
 }
 
 async function download() {
@@ -31,7 +31,7 @@ async function download() {
       for (let pack = queue.shift(); pack; pack = queue.shift()) {
         const res = await fetch(pack.url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        await (await caches.open(packCache(pack.folder))).put(pack.url, res);
+        await (await caches.open(pack.cache)).put(pack.url, res);
         state.done++;
       }
     };

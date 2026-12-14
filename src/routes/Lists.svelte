@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ExportDialog from '../components/ExportDialog.svelte';
   import HskTag from '../components/HskTag.svelte';
   import Icon from '../components/Icon.svelte';
   import Modal from '../components/Modal.svelte';
@@ -6,14 +7,12 @@
   import Pinyin from '../components/Pinyin.svelte';
   import { dictionary } from '../lib/dictionary.svelte';
   import { entriesOf, loadSort, saveSort } from '../lib/entries';
-  import { FAVORITES, itemKey, toCsv, type ListItem, type SortBy } from '../lib/lists';
+  import { FAVORITES, itemKey, type ListItem, type SortBy } from '../lib/lists';
   import { lists } from '../lib/lists.svelte';
-  import { numToMarked } from '../lib/pinyin';
   import { hanziOf } from '../lib/practice';
   import { pwa } from '../lib/pwa.svelte';
   import { listHref, practiceListHref, studyHref, wordHref } from '../lib/route';
   import { router } from '../lib/router.svelte';
-  import { dateStamp, safeName, saveFile } from '../lib/save-file';
   import { saving, toast } from '../lib/toast.svelte';
 
   /** Lista abierta; undefined = índice de listas. */
@@ -22,7 +21,7 @@
   let sortBy = $state<SortBy>(loadSort());
   $effect(() => saveSort(sortBy));
 
-  let dialog = $state<'create' | 'rename' | 'delete' | null>(null);
+  let dialog = $state<'create' | 'rename' | 'delete' | 'export' | null>(null);
 
   const list = $derived(id ? lists.get(id) : undefined);
   const entries = $derived(id && dictionary.status === 'ready' ? entriesOf(id, sortBy) : []);
@@ -32,11 +31,6 @@
   async function remove(item: ListItem) {
     await saving(lists.toggle(item.listId, item));
     toast.show(`${item.simp} ya no está en la lista.`, { label: 'Deshacer', run: () => void saving(lists.restore(item)) });
-  }
-
-  async function exportCsv() {
-    if (!list) return;
-    await saveFile(`${safeName(list.name)}-${dateStamp()}.csv`, 'text/csv', toCsv(entries, numToMarked));
   }
 
   async function create(name: string) {
@@ -106,7 +100,7 @@
       {#if id && entries.some(({ item }) => hanziOf(item.simp).length)}
         <a class="button" href={practiceListHref(id)}>Practicar trazos</a>
       {/if}
-      <button class="button" disabled={!entries.length} onclick={exportCsv}>Exportar CSV</button>
+      <button class="button" disabled={!entries.length} onclick={() => (dialog = 'export')}>Exportar</button>
       {#if id !== FAVORITES}
         <button class="button" onclick={() => (dialog = 'rename')}>Renombrar</button>
         <button class="button" onclick={() => (dialog = 'delete')}>Borrar</button>
@@ -143,6 +137,8 @@
   <Modal title="Nueva lista" onclose={() => (dialog = null)}>
     <NameForm label="Nombre" submit="Crear" onsave={create} />
   </Modal>
+{:else if dialog === 'export' && list}
+  <ExportDialog title={list.name} {entries} onclose={() => (dialog = null)} />
 {:else if dialog === 'rename' && list}
   <Modal title="Renombrar la lista" onclose={() => (dialog = null)}>
     <NameForm label="Nombre" value={list.name} submit="Guardar" onsave={(name) => { dialog = null; void saving(lists.rename(list.id, name)); }} />

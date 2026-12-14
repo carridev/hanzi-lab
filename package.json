@@ -10,10 +10,11 @@
     "dev": "vite",
     "build": "npm run check && npm run packs && vite build",
     "preview": "vite preview",
-    "data": "tsx scripts/build-data.ts && npm run packs",
-    "data:refresh": "tsx scripts/build-data.ts --refresh && npm run packs",
+    "data": "tsx scripts/build-data.ts && npm run font && npm run packs",
+    "data:refresh": "tsx scripts/build-data.ts --refresh && npm run font && npm run packs",
     "test": "vitest run",
     "check": "svelte-check --tsconfig ./tsconfig.json",
+    "font": "tsx scripts/build-font.ts",
     "packs": "tsx scripts/build-packs.ts"
   },
   "devDependencies": {
@@ -21,6 +22,7 @@
     "@types/node": "^18.19.130",
     "fake-indexeddb": "^6.2.9",
     "hanzi-writer-data": "^2.0.1",
+    "subset-font": "^2.10.0",
     "svelte": "^5.61.0",
     "svelte-check": "^4.8.0",
     "tsx": "^4.23.16",
@@ -29,8 +31,10 @@
     "vitest": "^2.1.9"
   },
   "dependencies": {
+    "@pdf-lib/fontkit": "^1.1.1",
     "hanzi-writer": "^3.7.3",
     "idb": "^8.0.4",
+    "pdf-lib": "^1.17.1",
     "ts-fsrs": "^5.2.3"
   }
 }

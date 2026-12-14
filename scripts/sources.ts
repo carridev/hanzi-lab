@@ -30,6 +30,23 @@ const FILES = {
 };
 export type SourceFile = keyof typeof FILES;
 
+const FONTS = ['google/fonts', 'a85815a42757630ce188fdad368c2dfc444d4773'] as const;
+
+/** Noto Sans SC (variable) y su licencia. */
+export async function fetchFont(dir: string) {
+  await mkdir(dir, { recursive: true });
+  const get = async (name: string, path: string) => {
+    if (!existsSync(`${dir}/${name}`)) {
+      console.log(`Descargando ${name}…`);
+      const res = await fetch(gh(...FONTS, `ofl/notosanssc/${path}`));
+      if (!res.ok) throw new Error(`No se pudo descargar ${path}: HTTP ${res.status}`);
+      await writeFile(`${dir}/${name}`, Buffer.from(await res.arrayBuffer()));
+    }
+    return readFile(`${dir}/${name}`);
+  };
+  return { font: await get('noto-sans-sc.ttf', 'NotoSansSC%5Bwght%5D.ttf'), license: await get('noto-ofl.txt', 'OFL.txt') };
+}
+
 /** Descarga lo que falte en `dir` y devuelve un lector de ficheros. */
 export async function fetchSources(dir: string, refresh: boolean) {
   await mkdir(dir, { recursive: true });

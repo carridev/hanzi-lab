@@ -8,8 +8,9 @@ const DATA_VERSION = __DATA_VERSION__;
 const SHELL = 'hanzilab-shell-__SHELL_VERSION__';
 const WORDS = `hanzilab-words-${DATA_VERSION}`;
 const CHARS = `hanzilab-chars-${DATA_VERSION}`;
+const FONT = `hanzilab-font-${DATA_VERSION}`;
 const STROKES = 'hanzilab-strokes';
-const CURRENT = [SHELL, WORDS, CHARS, STROKES, `hanzilab-packs-chars-${DATA_VERSION}`, 'hanzilab-packs-strokes'];
+const CURRENT = [SHELL, WORDS, CHARS, STROKES, FONT, `hanzilab-packs-chars-${DATA_VERSION}`, 'hanzilab-packs-strokes'];
 
 const WORDS_FILE = `data/words-${DATA_VERSION}.json`;
 const ROOT = self.registration.scope;
@@ -54,6 +55,7 @@ self.addEventListener('fetch', (event) => {
   if (path === '' || path === 'index.html') event.respondWith(cacheFirst(new Request('index.html'), SHELL));
   else if (SHELL_FILES.includes(path)) event.respondWith(cacheFirst(request, SHELL));
   else if (path === WORDS_FILE) event.respondWith(cacheFirst(request, WORDS));
+  else if (path === `data/font-${DATA_VERSION}.ttf`) event.respondWith(cacheFirst(request, FONT));
   else if (path.startsWith(`data/chars-${DATA_VERSION}/`)) event.respondWith(cacheFirst(request, CHARS));
   else if (path.startsWith('data/strokes/') && path.endsWith('.json')) event.respondWith(cacheFirst(request, STROKES));
 });
