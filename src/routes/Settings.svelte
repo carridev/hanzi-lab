@@ -80,7 +80,7 @@
     {/if}
     <p>
       El buscador ya funciona sin conexión, igual que los trazos y desgloses que hayas abierto. Para tenerlos todos,
-      descárgalos (unos 14 MB).
+      descárgalos (unos 19 MB).
     </p>
     {#if offline.complete}
       <p role="status"><strong>Todo descargado.</strong></p>

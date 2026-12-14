@@ -41,6 +41,13 @@
       license: 'Arphic Public License',
       licenseUrl: `${import.meta.env.BASE_URL}data/strokes/ARPHICPL.TXT`,
     },
+    {
+      what: 'Fuente de los PDF',
+      name: 'Noto Sans SC, de Adobe y Google, reducida a los caracteres del diccionario',
+      url: 'https://fonts.google.com/noto/specimen/Noto+Sans+SC',
+      license: 'SIL Open Font License 1.1',
+      licenseUrl: `${import.meta.env.BASE_URL}data/font-OFL.txt`,
+    },
   ];
 </script>
 

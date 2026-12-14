@@ -1,16 +1,17 @@
 <script lang="ts">
   import AudioButtons from '../components/AudioButtons.svelte';
   import CharPanel from '../components/CharPanel.svelte';
+  import ExportDialog from '../components/ExportDialog.svelte';
   import FavoriteButton from '../components/FavoriteButton.svelte';
   import HskTag from '../components/HskTag.svelte';
   import ListPicker from '../components/ListPicker.svelte';
   import Meanings from '../components/Meanings.svelte';
   import Pinyin from '../components/Pinyin.svelte';
+  import { breakdown } from '../lib/breakdown';
   import { dictionary } from '../lib/dictionary.svelte';
   import { lists } from '../lib/lists.svelte';
   import { charHref, practiceHref, wordHref } from '../lib/route';
   import { isHanzi } from '../lib/practice';
-  import type { Word } from '../lib/types';
 
   let { simp, pinyinNum }: { simp: string; pinyinNum?: string } = $props();
 
@@ -18,29 +19,13 @@
   const word = $derived(readings.find((r) => r.pinyinNum === pinyinNum) ?? readings[0]);
   const others = $derived(readings.filter((r) => r !== word));
   let picking = $state(false);
+  let exporting = $state(false);
   const chars = $derived([...simp]);
 
-  /** Cada hanzi con la lectura que tiene en esta palabra y su significado suelto. */
-  const breakdown = $derived.by(() => {
+  const parts = $derived.by(() => {
     if (!word) return [];
     if (chars.length === 1) return isHanzi(simp) ? [{ char: simp, heading: null }] : [];
-    const syllables = word.pinyinNum.split(' ');
-    const aligned = syllables.length === chars.length;
-    // Un carácter repetido sale una vez, con su primera lectura: 妹妹 mèi mei → mèi.
-    return chars
-      .map((char, i) => ({ char, syllable: aligned ? syllables[i]! : '' }))
-      .filter(({ char }, i) => isHanzi(char) && chars.indexOf(char) === i)
-      .map(({ char, syllable }) => {
-        const own = dictionary.readings(char);
-        const lower = syllable.toLowerCase();
-        const entry: Word | undefined =
-          own.find((r) => r.pinyinNum.toLowerCase() === lower) ??
-          // El tono puede ser neutro dentro de la palabra: 朋友 peng2 you5 / 友 you3.
-          own.find((r) => r.pinyinNum.toLowerCase().slice(0, -1) === lower.slice(0, -1)) ??
-          own[0];
-        const pinyinNum = syllable === 'r5' ? 'er2' : syllable || entry?.pinyinNum;
-        return { char, heading: { ...(pinyinNum && { pinyinNum }), ...(entry && { def: entry.defs[0]! }) } };
-      });
+    return breakdown(word, dictionary.readings).map(({ char, ...heading }) => ({ char, heading }));
   });
 </script>
 
@@ -78,8 +63,19 @@
         <button class="button" disabled={lists.status !== 'ready'} onclick={() => (picking = true)}>
           Listas{lists.countFor(word) ? ` (${lists.countFor(word)})` : ''}
         </button>
-        {#if chars.some(isHanzi)}<a class="button" href={practiceHref(simp, word.pinyinNum)}>Practicar</a>{/if}
+        {#if chars.some(isHanzi)}
+          <a class="button" href={practiceHref(simp, word.pinyinNum)}>Practicar</a>
+          <button class="button" onclick={() => (exporting = true)}>Hoja en PDF</button>
+        {/if}
       </div>
+      {#if exporting}
+        <ExportDialog
+          title={simp}
+          entries={[{ item: { simp, pinyinNum: word.pinyinNum, listId: '', addedAt: 0 }, word }]}
+          onlySheet
+          onclose={() => (exporting = false)}
+        />
+      {/if}
       {#if picking}<ListPicker {word} onclose={() => (picking = false)} />{/if}
       {#if others.length}
         <p class="hint">Se lee de varias formas y la voz del dispositivo elige una: puede no ser esta.</p>
@@ -108,10 +104,10 @@
       </section>
     {/if}
 
-    {#if breakdown.length}
+    {#if parts.length}
       <section>
-        <h2>{breakdown.length > 1 ? 'Caracteres' : 'Carácter'}</h2>
-        {#each breakdown as { char, heading } (char)}
+        <h2>{parts.length > 1 ? 'Caracteres' : 'Carácter'}</h2>
+        {#each parts as { char, heading } (char)}
           <div class="char"><CharPanel {char} {heading} openFirst={chars.length === 1} /></div>
         {/each}
       </section>

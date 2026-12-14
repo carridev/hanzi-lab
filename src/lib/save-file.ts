@@ -2,7 +2,7 @@
  * Entrega un fichero al usuario: en el iPad, con el menú de compartir (Guardar en
  * Archivos, AirDrop…); en el Mac, como descarga. Devuelve false si lo canceló.
  */
-export async function saveFile(name: string, type: string, content: string): Promise<boolean> {
+export async function saveFile(name: string, type: string, content: BlobPart): Promise<boolean> {
   const file = new File([content], name, { type });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
     try {
