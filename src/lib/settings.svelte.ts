@@ -5,7 +5,7 @@ export type Settings = {
   theme: 'auto' | 'light' | 'dark';
   toneColors: ToneColors;
   showSpanish: boolean;
-  /** Velocidad normal del audio; la lenta es la mitad. */
+  /** Velocidad normal del audio; la lenta, en slowRate (voices.ts). */
   rate: number;
   /** voiceURI elegida; null = la mejor disponible. */
   voice: string | null;

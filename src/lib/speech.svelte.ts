@@ -1,7 +1,9 @@
 import { settings } from './settings.svelte';
-import { mandarinVoices } from './voices';
+import { mandarinVoices, slowRate } from './voices';
 
 const synth: SpeechSynthesis | undefined = globalThis.speechSynthesis;
+// En Mac, iPhone y iPad las voces locales son las del sistema.
+const isApple = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? '');
 const state = $state<{ voices: SpeechSynthesisVoice[]; checked: boolean; speaking: string | null }>({
   voices: [],
   checked: !synth,
@@ -49,7 +51,7 @@ export const speech = {
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.voice = voice;
     utterance.lang = voice.lang;
-    utterance.rate = options.slow ? settings.rate / 2 : settings.rate;
+    utterance.rate = options.slow ? slowRate(settings.rate, isApple && voice.localService) : settings.rate;
     const id = `${text}:${options.slow ? 'slow' : 'normal'}`;
     utterance.onend = utterance.onerror = () => {
       if (current === utterance) state.speaking = null;

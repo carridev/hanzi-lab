@@ -14,3 +14,9 @@ const score = (v: VoiceInfo) =>
 /** Voces de mandarín, de mejor a peor. */
 export const mandarinVoices = <T extends VoiceInfo>(voices: T[]): T[] =>
   voices.filter(isMandarin).sort((a, b) => score(b) - score(a));
+
+/**
+ * Velocidad para «Lento». Las voces de Apple comprimen la escala: a la mitad, Tingting solo
+ * alarga un 20 % y apenas se nota; con el mínimo, un 55 %. Las demás se frenarían demasiado.
+ */
+export const slowRate = (rate: number, appleVoice: boolean) => (appleVoice ? 0.1 : rate / 2);
