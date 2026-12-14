@@ -74,6 +74,18 @@ describe('cola del día', () => {
     expect(buildQueue(deck, done, NOW + DAY, 9).fresh[0]).toEqual(ref('一', 'production'));
   });
 
+  it('reparte los tipos activados entre las palabras nuevas', () => {
+    const types: CardType[] = ['recognition', 'production', 'pinyin', 'listening'];
+    const deck = [...'一二三四五六七八'].flatMap((c) => types.map((t) => ref(c, t)));
+    expect(buildQueue(deck, new Map(), NOW, 8).fresh.map((c) => c.type)).toEqual([...types, ...types]);
+    // Tras estrenar una, el resto no cambia de tipo.
+    const one = map(rate(ref('一'), undefined, Rating.Easy, NOW));
+    expect(buildQueue(deck, one, NOW + MIN, 3).fresh.map((c) => c.simp + c.type)).toEqual(['二production', '三pinyin', '四listening']);
+    // Al activar tipos con palabras ya empezadas, los nuevos van primero.
+    const four = map(...[...'一二三四'].map((c) => rate(ref(c), undefined, Rating.Easy, NOW)));
+    expect(buildQueue(deck, four, NOW + MIN, 4).fresh.map((c) => c.type)).toEqual(['production', 'pinyin', 'listening', 'production']);
+  });
+
   it('una palabra en dos listas sale una vez', () => {
     expect(queueSize(buildQueue([ref('一'), ref('一')], new Map(), NOW, 9))).toBe(1);
   });

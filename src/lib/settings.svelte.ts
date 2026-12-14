@@ -16,6 +16,7 @@ export type Settings = {
   practiceHintAfter: number;
   /** Flashcards. */
   newPerDay: number;
+  /** Escribir la respuesta a mano cuando no se ve el hanzi. */
   studyWrite: boolean;
   /** Hoja de caligrafía: lado de la casilla en mm, casillas para calcar y filas. */
   sheetCell: number;

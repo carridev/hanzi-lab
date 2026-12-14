@@ -22,7 +22,7 @@
   const saveTypes = (id: string, form: HTMLFormElement) =>
     void saving(lists.setCards(id, new FormData(form).getAll('type') as CardType[]));
   const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
-  const typesLabel = (n: number) => (n ? `${n} ${n === 1 ? 'tipo' : 'tipos'} de tarjeta` : 'No se estudia');
+  const typesLabel = (n: number) => (n ? `${n} ${n === 1 ? 'tipo' : 'tipos'} de ejercicio` : 'No se estudia');
 </script>
 
 <svelte:document onvisibilitychange={refresh} />
@@ -60,8 +60,8 @@
             <span class="name">{list.name}</span>
             <span class="muted">{count(queue.learning.length + queue.due.length, 'pendiente')}, {count(queue.fresh.length, 'nueva')}</span>
           </div>
-          <button class="button" aria-label="Tarjetas de {list.name}: {typesLabel(typesOf(list.id).length)}" onclick={() => (editing = list.id)}>
-            Tarjetas
+          <button class="button" aria-label="Ejercicios de {list.name}: {typesLabel(typesOf(list.id).length)}" onclick={() => (editing = list.id)}>
+            Ejercicios
           </button>
           {#if queueSize(queue)}<a class="button" aria-label="Estudiar {list.name}" href={studyHref(list.id)}>Estudiar</a>{/if}
         </li>
@@ -77,19 +77,20 @@
         {#each [0, 5, 10, 15, 20, 30, 50] as n}<option value={n}>{n}</option>{/each}
       </select>
     </label>
-    <label>Escribir a mano en «{CARD_LABELS.production}» <input type="checkbox" bind:checked={settings.studyWrite} /></label>
+    <label>Dibujar el hanzi cuando no se muestra <input type="checkbox" bind:checked={settings.studyWrite} /></label>
   </section>
 </div>
 
 {#if editing && lists.get(editing)}
   {@const id = editing}
-  <Modal title="Tarjetas de {lists.get(id)?.name}" onclose={() => (editing = null)}>
+  <Modal title="Ejercicios de {lists.get(id)?.name}" onclose={() => (editing = null)}>
     <form onchange={(e) => saveTypes(id, e.currentTarget)}>
       {#each CARD_TYPES as type}
         <label>{CARD_LABELS[type]} <input type="checkbox" name="type" value={type} checked={typesOf(id).includes(type)} /></label>
       {/each}
     </form>
-    <p class="muted help">Sin ninguna marcada, la lista no se estudia. Al desmarcar un tipo se conserva su progreso.</p>
+    <p class="muted help">Los que marques se reparten entre las palabras nuevas. Cada palabra estrena como mucho uno al día. Sin
+      ninguno marcado, la lista no se estudia. Al desmarcar uno se conserva su progreso.</p>
   </Modal>
 {/if}
 
