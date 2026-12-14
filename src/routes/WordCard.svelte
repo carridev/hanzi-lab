@@ -8,7 +8,8 @@
   import Pinyin from '../components/Pinyin.svelte';
   import { dictionary } from '../lib/dictionary.svelte';
   import { lists } from '../lib/lists.svelte';
-  import { charHref, wordHref } from '../lib/route';
+  import { charHref, practiceHref, wordHref } from '../lib/route';
+  import { isHanzi } from '../lib/practice';
   import type { Word } from '../lib/types';
 
   let { simp, pinyinNum }: { simp: string; pinyinNum?: string } = $props();
@@ -18,7 +19,6 @@
   const others = $derived(readings.filter((r) => r !== word));
   let picking = $state(false);
   const chars = $derived([...simp]);
-  const isHanzi = (c: string) => /\p{Script=Han}/u.test(c);
 
   /** Cada hanzi con la lectura que tiene en esta palabra y su significado suelto. */
   const breakdown = $derived.by(() => {
@@ -78,6 +78,7 @@
         <button class="button" disabled={lists.status !== 'ready'} onclick={() => (picking = true)}>
           Listas{lists.countFor(word) ? ` (${lists.countFor(word)})` : ''}
         </button>
+        {#if chars.some(isHanzi)}<a class="button" href={practiceHref(simp, word.pinyinNum)}>Practicar</a>{/if}
       </div>
       {#if picking}<ListPicker {word} onclose={() => (picking = false)} />{/if}
       {#if others.length}
@@ -174,6 +175,7 @@
   }
   .save {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
   .hint {

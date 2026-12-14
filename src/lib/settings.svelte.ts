@@ -9,6 +9,11 @@ export type Settings = {
   rate: number;
   /** voiceURI elegida; null = la mejor disponible. */
   voice: string | null;
+  /** Práctica de trazos. */
+  practiceOutline: boolean;
+  practiceGrid: boolean;
+  /** Fallos en un trazo antes de mostrarlo; 0 = nunca. */
+  practiceHintAfter: number;
 };
 
 const defaults: Settings = {
@@ -17,6 +22,9 @@ const defaults: Settings = {
   showSpanish: true,
   rate: 0.9,
   voice: null,
+  practiceOutline: true,
+  practiceGrid: true,
+  practiceHintAfter: 3,
 };
 
 const KEY = 'hanzilab:settings';

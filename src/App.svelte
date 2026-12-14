@@ -2,12 +2,15 @@
   import Icon from './components/Icon.svelte';
   import { dictionary } from './lib/dictionary.svelte';
   import './lib/offline.svelte';
+  import { entriesOf, loadSort } from './lib/entries';
+  import { lists } from './lib/lists.svelte';
   import { pwa } from './lib/pwa.svelte';
   import { router } from './lib/router.svelte';
   import { toast } from './lib/toast.svelte';
   import CharCard from './routes/CharCard.svelte';
   import Credits from './routes/Credits.svelte';
   import Lists from './routes/Lists.svelte';
+  import Practice from './routes/Practice.svelte';
   import Search from './routes/Search.svelte';
   import Settings from './routes/Settings.svelte';
   import WordCard from './routes/WordCard.svelte';
@@ -15,10 +18,13 @@
   const route = $derived(router.route);
   const isCard = $derived(route.name === 'word' || route.name === 'char');
   const side = $derived(router.side);
-  const isFull = $derived(route.name === 'settings' || route.name === 'credits');
+  const isPractice = $derived(route.name === 'practice' || route.name === 'practice-list');
+  const isSettings = $derived(route.name === 'settings' || route.name === 'credits');
+  const isFull = $derived(isSettings || isPractice);
+  const needsWords = $derived(isCard || isPractice);
 
   $effect(() => {
-    const title = { search: '', word: '', char: '', lists: 'Listas', settings: 'Ajustes', credits: 'Créditos' }[route.name];
+    const title = { search: '', word: '', char: '', lists: 'Listas', practice: 'Práctica', 'practice-list': 'Práctica', settings: 'Ajustes', credits: 'Créditos' }[route.name];
     const label = route.name === 'word' ? route.simp : route.name === 'char' ? route.char : title;
     document.title = label ? `${label} · Hanzi Lab` : 'Hanzi Lab';
   });
@@ -37,19 +43,23 @@
     <Lists id={side.name === 'lists' ? side.id : undefined} />
   </div>
   <div class="pane detail">
-    {#if isCard || route.name === 'credits'}{@render backBar()}{/if}
+    {#if needsWords || route.name === 'credits'}{@render backBar()}{/if}
     {#key route}
       <div class="scroll">
         {#if route.name === 'settings'}<Settings />
         {:else if route.name === 'credits'}<Credits />
-        {:else if isCard && dictionary.status === 'loading'}<p class="empty" role="status">Cargando el diccionario…</p>
-        {:else if isCard && dictionary.status === 'error'}
+        {:else if needsWords && dictionary.status === 'loading'}<p class="empty" role="status">Cargando el diccionario…</p>
+        {:else if needsWords && dictionary.status === 'error'}
           <div class="empty" role="alert">
             <p>No se ha podido cargar el diccionario.</p>
             <button class="button" onclick={dictionary.retry}>Reintentar</button>
           </div>
         {:else if route.name === 'word'}<WordCard simp={route.simp} pinyinNum={route.pinyinNum} />
         {:else if route.name === 'char'}<CharCard char={route.char} />
+        {:else if route.name === 'practice'}<Practice items={[route]} />
+        {:else if route.name === 'practice-list'}
+          {#if lists.status === 'ready'}<Practice items={entriesOf(route.id, loadSort()).map((e) => e.item)} />
+          {:else if lists.status === 'error'}<p class="empty" role="alert">No se puede acceder a tus listas.</p>{/if}
         {:else}<p class="empty">{side.name === 'lists' ? 'Abre una palabra de tus listas para ver aquí su ficha.' : 'Busca una palabra y ábrela para ver aquí su ficha.'}</p>{/if}
       </div>
     {/key}
@@ -72,9 +82,9 @@
 {/if}
 
 <nav aria-label="Principal">
-  <a href="#/" aria-current={!isFull && side.name === 'search' ? 'page' : undefined}><Icon name="search" /> Buscar</a>
-  <a href="#/listas" aria-current={!isFull && side.name === 'lists' ? 'page' : undefined}><Icon name="list" /> Listas</a>
-  <a href="#/ajustes" aria-current={isFull ? 'page' : undefined}><Icon name="settings" /> Ajustes</a>
+  <a href="#/" aria-current={!isSettings && side.name === 'search' ? 'page' : undefined}><Icon name="search" /> Buscar</a>
+  <a href="#/listas" aria-current={!isSettings && side.name === 'lists' ? 'page' : undefined}><Icon name="list" /> Listas</a>
+  <a href="#/ajustes" aria-current={isSettings ? 'page' : undefined}><Icon name="settings" /> Ajustes</a>
 </nav>
 
 <style>

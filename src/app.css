@@ -7,6 +7,8 @@
   --line: #d9dfdd;
   --grid: #c9d2cf;
   --hover: #e9eeec;
+  --wrong: #b3261e;
+  --hint: #1769c2;
   --tone-1: var(--tone-base-1);
   --tone-2: var(--tone-base-2);
   --tone-3: var(--tone-base-3);
@@ -27,6 +29,8 @@
   --line: #313a37;
   --grid: #3d4845;
   --hover: #28302d;
+  --wrong: #f2857c;
+  --hint: #74b3f7;
   --tone-1: color-mix(in oklab, var(--tone-base-1) 62%, white);
   --tone-2: color-mix(in oklab, var(--tone-base-2) 62%, white);
   --tone-3: color-mix(in oklab, var(--tone-base-3) 62%, white);
@@ -43,6 +47,8 @@
     --line: #313a37;
     --grid: #3d4845;
     --hover: #28302d;
+    --wrong: #f2857c;
+    --hint: #74b3f7;
     --tone-1: color-mix(in oklab, var(--tone-base-1) 62%, white);
     --tone-2: color-mix(in oklab, var(--tone-base-2) 62%, white);
     --tone-3: color-mix(in oklab, var(--tone-base-3) 62%, white);
