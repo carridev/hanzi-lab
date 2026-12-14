@@ -2,11 +2,17 @@ export type Route =
   | { name: 'search' }
   | { name: 'word'; simp: string; pinyinNum?: string }
   | { name: 'char'; char: string }
+  | { name: 'practice'; simp: string; pinyinNum?: string }
+  | { name: 'practice-list'; id: string }
   | { name: 'lists'; id?: string }
   | { name: 'settings' }
   | { name: 'credits' };
 
-/** "#/w/你好", "#/w/行/hang2", "#/c/好", "#/listas/{id}", "#/ajustes", "#/creditos". Lo desconocido lleva al buscador. */
+const readingOf = (part: string | undefined) => (part ? { pinyinNum: part.replace(/_/g, ' ') } : {});
+const wordPath = (simp: string, pinyinNum?: string) =>
+  `${encodeURIComponent(simp)}${pinyinNum ? `/${encodeURIComponent(pinyinNum.replace(/ /g, '_'))}` : ''}`;
+
+/** "#/w/你好", "#/w/行/hang2", "#/c/好", "#/practicar/好", "#/practicar-lista/{id}", "#/listas/{id}", "#/ajustes", "#/creditos". Lo desconocido lleva al buscador. */
 export function parseRoute(hash: string): Route {
   let parts: string[];
   try {
@@ -16,8 +22,10 @@ export function parseRoute(hash: string): Route {
   }
   const [section, value, reading] = parts;
   if (section === 'w' && value) {
-    return reading ? { name: 'word', simp: value, pinyinNum: reading.replace(/_/g, ' ') } : { name: 'word', simp: value };
+    return { name: 'word', simp: value, ...readingOf(reading) };
   }
+  if (section === 'practicar' && value) return { name: 'practice', simp: value, ...readingOf(reading) };
+  if (section === 'practicar-lista' && value) return { name: 'practice-list', id: value };
   if (section === 'c' && value) return { name: 'char', char: [...value][0]! };
   if (section === 'listas') return value ? { name: 'lists', id: value } : { name: 'lists' };
   if (section === 'ajustes') return { name: 'settings' };
@@ -26,8 +34,10 @@ export function parseRoute(hash: string): Route {
 }
 
 /** La lectura solo se incluye cuando hace falta distinguirla: "#/w/行/hang2". */
-export const wordHref = (simp: string, pinyinNum?: string) =>
-  `#/w/${encodeURIComponent(simp)}${pinyinNum ? `/${encodeURIComponent(pinyinNum.replace(/ /g, '_'))}` : ''}`;
+export const wordHref = (simp: string, pinyinNum?: string) => `#/w/${wordPath(simp, pinyinNum)}`;
+
+export const practiceHref = (simp: string, pinyinNum?: string) => `#/practicar/${wordPath(simp, pinyinNum)}`;
+export const practiceListHref = (id: string) => `#/practicar-lista/${encodeURIComponent(id)}`;
 
 export const listHref = (id: string) => `#/listas/${encodeURIComponent(id)}`;
 

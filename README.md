@@ -2,7 +2,7 @@
 
 Herramienta personal y gratuita para aprender vocabulario chino. La especificación completa está en [SPEC.md](SPEC.md).
 
-**Estado:** fases 1 (datos), 2 (buscador y ficha), 3 (trazos, desglose y palabras por nivel), 4 (sin conexión y despliegue) y 5 (listas y copia de seguridad) terminadas. Faltan práctica, flashcards y PDF.
+**Estado:** fases 1 (datos), 2 (buscador y ficha), 3 (trazos, desglose y palabras por nivel), 4 (sin conexión y despliegue), 5 (listas y copia de seguridad) y 6 (práctica de trazos) terminadas. Faltan flashcards y PDF.
 
 ## Uso
 
@@ -46,6 +46,12 @@ Las listas se guardan en IndexedDB, solo en el dispositivo. Cada palabra se iden
 
 - **Copia (JSON):** en Ajustes. Importar añade lo que falta; nunca borra ni cambia lo que ya hay.
 - **CSV:** desde cada lista, con las cabeceras que Anki reconoce (Archivo › Importar).
+
+## Práctica de trazos
+
+Se abre desde una palabra, un carácter o una lista entera. Corrige trazo a trazo con el modo quiz de Hanzi Writer.
+
+Hanzi Writer corta el trazo con cualquier contacto, así que `src/lib/pen-input.ts` filtra antes los punteros para que la palma no moleste al usar el Apple Pencil. Después de usar el Pencil, los dedos no dibujan durante 20 segundos.
 
 ## Orden de resultados
 

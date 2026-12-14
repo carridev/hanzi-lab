@@ -1,7 +1,7 @@
 <script lang="ts">
   import { loadChar } from '../lib/chars';
   import { dictionary } from '../lib/dictionary.svelte';
-  import { charHref } from '../lib/route';
+  import { charHref, practiceHref } from '../lib/route';
   import { layoutOf, originOf } from '../lib/structure';
   import Pinyin from './Pinyin.svelte';
   import Strokes from './Strokes.svelte';
@@ -36,7 +36,11 @@
     {@const origin = originOf(data)}
     {@const layout = layoutOf(data.decomposition)}
     <div class="top">
-      {#if data.strokes}<Strokes {char} strokes={data.strokes} />
+      {#if data.strokes}
+        <div>
+          <Strokes {char} strokes={data.strokes} />
+          <a class="button practice" href={practiceHref(char, heading?.pinyinNum)}>Practicar</a>
+        </div>
       {:else}
         <div class="static">
           <span lang="zh-Hans">{char}</span>
@@ -95,6 +99,10 @@
 </div>
 
 <style>
+  .practice {
+    width: 100%;
+    margin-top: 8px;
+  }
   .top {
     display: flex;
     flex-wrap: wrap;

@@ -5,34 +5,27 @@
   import NameForm from '../components/NameForm.svelte';
   import Pinyin from '../components/Pinyin.svelte';
   import { dictionary } from '../lib/dictionary.svelte';
-  import { FAVORITES, itemKey, sortEntries, toCsv, type Entry, type ListItem, type SortBy } from '../lib/lists';
+  import { entriesOf, loadSort, saveSort } from '../lib/entries';
+  import { FAVORITES, itemKey, toCsv, type ListItem, type SortBy } from '../lib/lists';
   import { lists } from '../lib/lists.svelte';
   import { numToMarked } from '../lib/pinyin';
+  import { hanziOf } from '../lib/practice';
   import { pwa } from '../lib/pwa.svelte';
-  import { listHref, wordHref } from '../lib/route';
+  import { listHref, practiceListHref, wordHref } from '../lib/route';
   import { router } from '../lib/router.svelte';
   import { dateStamp, safeName, saveFile } from '../lib/save-file';
-  import { load, save } from '../lib/storage';
   import { saving, toast } from '../lib/toast.svelte';
 
   /** Lista abierta; undefined = índice de listas. */
   let { id }: { id: string | undefined } = $props();
 
-  const SORT_KEY = 'hanzilab:list-sort';
-  let sortBy = $state<SortBy>(load<SortBy>(SORT_KEY, 'date'));
-  $effect(() => save(SORT_KEY, sortBy));
+  let sortBy = $state<SortBy>(loadSort());
+  $effect(() => saveSort(sortBy));
 
   let dialog = $state<'create' | 'rename' | 'delete' | null>(null);
 
   const list = $derived(id ? lists.get(id) : undefined);
-  const entries = $derived.by((): Entry[] => {
-    if (!id || dictionary.status !== 'ready') return [];
-    const found = lists.itemsOf(id).map((item): Entry => {
-      const word = dictionary.readings(item.simp).find((w) => w.pinyinNum === item.pinyinNum);
-      return word ? { item, word } : { item };
-    });
-    return sortEntries(found, sortBy);
-  });
+  const entries = $derived(id && dictionary.status === 'ready' ? entriesOf(id, sortBy) : []);
 
   const words = (n: number) => `${n} ${n === 1 ? 'palabra' : 'palabras'}`;
 
@@ -109,6 +102,9 @@
         <option value="hsk">Por nivel HSK</option>
         <option value="pinyin">Por pinyin</option>
       </select>
+      {#if id && entries.some(({ item }) => hanziOf(item.simp).length)}
+        <a class="button" href={practiceListHref(id)}>Practicar trazos</a>
+      {/if}
       <button class="button" disabled={!entries.length} onclick={exportCsv}>Exportar CSV</button>
       {#if id !== FAVORITES}
         <button class="button" onclick={() => (dialog = 'rename')}>Renombrar</button>
